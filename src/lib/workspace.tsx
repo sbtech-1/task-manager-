@@ -1,0 +1,20 @@
+'use client';
+import {createContext,useContext,useState,type ReactNode} from 'react';
+import {QueryClient,QueryClientProvider,useMutation,useQuery,useQueryClient} from '@tanstack/react-query';
+import {api,type Workspace} from './api';
+import type {Role,User} from '@/types';
+import {LoadingSkeleton} from '@/components/common/LoadingSkeleton';
+const key=['workspace'];
+const Context=createContext<{data:Workspace;user:User;role:Role;setRole:(value:Role)=>void;run:(request:()=>Promise<Workspace>)=>void;pending:boolean;error:string}|null>(null);
+export function useWorkspace(){const value=useContext(Context);if(!value)throw new Error('Workspace provider is missing.');return value;}
+function WorkspaceQuery({children}:{children:ReactNode}){
+ const [role,setRole]=useState<Role>('Admin');
+ const query=useQuery({queryKey:key,queryFn:api.read,staleTime:Infinity});
+ const client=useQueryClient();
+ const mutation=useMutation({mutationFn:(request:()=>Promise<Workspace>)=>request(),onSuccess:data=>client.setQueryData(key,data)});
+ if(query.isPending)return <LoadingSkeleton/>;
+ if(query.isError)return <div role="alert" className="p-6">Could not load the workspace. <button className="button" onClick={()=>query.refetch()}>Retry</button></div>;
+ const user=query.data.users.find(user=>user.role===role)??query.data.users[0];
+ return <Context.Provider value={{data:query.data,user,role,setRole,run:mutation.mutate,pending:mutation.isPending,error:mutation.error?.message??''}}>{children}</Context.Provider>;
+}
+export function WorkspaceProvider({children}:{children:ReactNode}){const [client]=useState(()=>new QueryClient());return <QueryClientProvider client={client}><WorkspaceQuery>{children}</WorkspaceQuery></QueryClientProvider>;}

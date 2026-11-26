@@ -1,0 +1,2 @@
+import type {User} from '@/types';
+export function Avatar({user}:{user?:User}){return <span title={user?.name} aria-label={user?.name??'Unknown user'} className="inline-grid h-8 w-8 shrink-0 place-items-center rounded-full border border-paper bg-soft text-xs font-bold text-sidebar">{user?.name.split(' ').map(word=>word[0]).slice(0,2).join('')??'?'}</span>;}

@@ -1,0 +1,2 @@
+import {Inbox} from 'lucide-react';
+export function EmptyState({title='Nothing to show',description}:{title?:string;description?:string}){return <div className="grid justify-items-center gap-2 p-8 text-center text-muted"><Inbox size={22}/><p className="font-semibold text-ink">{title}</p>{description&&<p className="text-sm">{description}</p>}</div>;}

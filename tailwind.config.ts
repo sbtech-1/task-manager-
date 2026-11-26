@@ -1,0 +1,2 @@
+import type { Config } from 'tailwindcss';
+export default {content:['./src/**/*.{ts,tsx}'],theme:{extend:{colors:{sidebar:'#1F2430',accent:'#F26A21',canvas:'#F6F7F9',overdue:'#D93025',success:'#18794E',ink:'#212633',muted:'#626B7C',line:'#E3E6EC',paper:'#FFFFFF',soft:'#FFF1E8',nav:'#BCC3D1',selected:'#3B302F'},fontFamily:{sans:['Inter Variable','Inter','sans-serif']}}},plugins:[]} satisfies Config;

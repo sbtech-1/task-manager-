@@ -1,0 +1,2 @@
+import type {Priority} from '@/types';
+export function PriorityBadge({priority}:{priority:Priority}){return <span className={`chip ${priority==='Urgent'?'bg-overdue/10 text-overdue':priority==='High'?'bg-soft text-sidebar':'text-muted'}`}>{priority}</span>;}
