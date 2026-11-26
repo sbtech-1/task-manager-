@@ -1,0 +1,2 @@
+import type {User} from '@/types';
+export function StatusPill({status}:{status:User['status']}){return <span className={`chip ${status==='Active'?'bg-success/10 text-success':'bg-soft text-sidebar'}`}><span aria-hidden="true" className="mr-1.5 h-1.5 w-1.5 rounded-full bg-current"/>{status}</span>;}
