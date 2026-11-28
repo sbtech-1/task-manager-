@@ -21,6 +21,7 @@ export type BundleService =
 export type ClientStatus =
   (typeof import("@/lib/onboarding").clientStatuses)[number];
 export interface Client {
+  marketplaceStatuses?: Partial<Record<Marketplace, MarketplaceStatus>>;
   intake?: import("@/lib/clientIntake").ClientIntake;
   id: string;
   name: string;
@@ -40,8 +41,34 @@ export interface Client {
   } | null;
   status: ClientStatus;
   tasks: string[];
-  checklist: string[];
+  checklist?: string[];
   createdAt: string;
+}
+export type MarketplaceStatus =
+  | "Not started"
+  | "Documents pending"
+  | "Under review"
+  | "Approved"
+  | "Live";
+export type OnboardingOwnerRole =
+  | "Account Manager"
+  | "Listing team"
+  | "Ads team";
+export interface ClientActivity {
+  id: string;
+  clientId: string;
+  actorId: string;
+  at: string;
+  kind:
+    | "Client created"
+    | "Client status changed"
+    | "Marketplace status changed"
+    | "Step completed"
+    | "Step reopened"
+    | "Task added"
+    | "Reminder set"
+    | "Note added";
+  detail: string;
 }
 export interface Project {
   id: string;
@@ -73,6 +100,13 @@ export interface Notification {
   read: boolean;
 }
 export interface Task {
+  onboardingStep?: {
+    marketplace: Marketplace;
+    title: string;
+    owner: OnboardingOwnerRole;
+    order: number;
+    dependsOn: string[];
+  };
   id: string;
   clientId?: string;
   title: string;

@@ -1,5 +1,5 @@
 import type { Client } from "@/types";
-import { bundleEndDate, workTemplates } from "@/lib/onboarding";
+import { bundleEndDate } from "@/lib/onboarding";
 import { displayDate, relativeDate } from "@/lib/dates";
 const day = (offset: number) => displayDate(relativeDate(offset), "yyyy-MM-dd");
 const seeds: Pick<
@@ -79,10 +79,13 @@ export const clients: Client[] = seeds.map((seed, index) => {
       validityMonths: 3,
       endDate: bundleEndDate(startDate, 3),
     },
-    checklist: seed.marketplaces.flatMap((marketplace) =>
-      workTemplates[marketplace].flatMap((_, step) =>
-        step === 0 && seed.status !== "New" ? [marketplace + ":" + step] : [],
-      ),
-    ),
+    checklist:
+      seed.status === "New"
+        ? []
+        : seed.marketplaces.map((marketplace) => marketplace + ":0"),
+    marketplaceStatuses:
+      index === 0
+        ? { Amazon: "Documents pending", Flipkart: "Under review" }
+        : undefined,
   };
 });

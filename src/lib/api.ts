@@ -6,19 +6,30 @@ import { activity, notifications } from "@/mock/activity";
 import type {
   Activity,
   Client,
+  ClientActivity,
+  ClientStatus,
   Comment,
   Notification,
+  Marketplace,
+  MarketplaceStatus,
   Task,
   User,
 } from "@/types";
 import { relativeDate } from "./dates";
 import { bundleEndDate } from "./onboarding";
+import { logActivity } from "./activity";
+import {
+  generateOnboardingTasks,
+  incompleteDependencies,
+  marketplaceStatus,
+  targetMarketplaces,
+} from "./onboardingTemplates";
 
 type ClientNotice = {
   id: string;
   userId: string;
   clientId: string;
-  kind: "Client added" | "Reminder due";
+  kind: "Client added" | "Reminder due" | "Mentioned in client note";
   at: string;
   read: boolean;
 };
@@ -121,7 +132,57 @@ const db = {
   activity: [...activity],
   notifications: [...notifications, ...departmentNotices],
   clientNotices,
+  clientActivity: [] as ClientActivity[],
 };
+function record(
+  clientId: string,
+  actorId: string,
+  kind: ClientActivity["kind"],
+  detail: string,
+  at?: string,
+) {
+  logActivity(db.clientActivity, { clientId, actorId, kind, detail }, at);
+}
+function migrateOnboarding() {
+  for (const client of db.clients) {
+    if (
+      !client.tasks.some((id) =>
+        db.tasks.some((task) => task.id === id && task.onboardingStep),
+      )
+    ) {
+      const generated = generateOnboardingTasks(
+        client,
+        db.users,
+        client.accountManagerId,
+        true,
+      );
+      db.tasks.push(...generated);
+      client.tasks.push(...generated.map((task) => task.id));
+    }
+    if (
+      !db.clientActivity.some(
+        (item) => item.clientId === client.id && item.kind === "Client created",
+      )
+    ) {
+      record(
+        client.id,
+        client.accountManagerId,
+        "Client created",
+        client.name,
+        client.createdAt,
+      );
+      if (client.reminder)
+        record(
+          client.id,
+          client.accountManagerId,
+          "Reminder set",
+          client.reminder.date +
+            (client.reminder.note ? " · " + client.reminder.note : ""),
+          client.createdAt,
+        );
+    }
+  }
+}
 export type Workspace = typeof db;
 const storageKey = "sb-mock-workspace-v2";
 let restored = false;
@@ -142,6 +203,7 @@ function restore() {
   } catch {
     // The demo remains usable when browser storage is unavailable.
   }
+  migrateOnboarding();
 }
 function snapshot() {
   if (typeof window !== "undefined") {
@@ -158,6 +220,11 @@ function findTask(id: string) {
   const task = db.tasks.find((item) => item.id === id);
   if (!task) throw new Error("Task could not be found.");
   return task;
+}
+function findClient(id: string) {
+  const client = db.clients.find((item) => item.id === id);
+  if (!client) throw new Error("Client could not be found.");
+  return client;
 }
 function log(taskId: string, authorId: string, description: string) {
   const item: Activity = {
@@ -191,6 +258,7 @@ export const api = {
   },
   async createClient(
     input: Omit<Client, "id" | "status" | "tasks" | "checklist" | "createdAt">,
+    actorId: string,
   ) {
     if (
       db.clients.some(
@@ -199,7 +267,7 @@ export const api = {
     )
       throw new Error("A client with this name already exists.");
     const id = crypto.randomUUID();
-    db.clients.unshift({
+    const client: Client = {
       ...input,
       bundle: input.bundle
         ? {
@@ -213,9 +281,23 @@ export const api = {
       id,
       status: "New",
       tasks: [],
-      checklist: [],
       createdAt: now(),
-    });
+    };
+    const generated = generateOnboardingTasks(client, db.users, actorId);
+    client.tasks = generated.map((task) => task.id);
+    db.clients.unshift(client);
+    db.tasks.unshift(...generated);
+    record(id, actorId, "Client created", client.name, client.createdAt);
+    if (client.reminder)
+      record(
+        id,
+        actorId,
+        "Reminder set",
+        client.reminder.date +
+          (client.reminder.note ? " · " + client.reminder.note : ""),
+      );
+    if (client.intake?.notes)
+      record(id, actorId, "Note added", client.intake.notes);
     db.clientNotices.unshift({
       id: crypto.randomUUID(),
       userId: input.accountManagerId,
@@ -226,12 +308,74 @@ export const api = {
     });
     return snapshot();
   },
-  async setChecklist(clientId: string, key: string, done: boolean) {
-    const client = db.clients.find((item) => item.id === clientId);
-    if (!client) throw new Error("Client could not be found.");
-    client.checklist = done
-      ? [...new Set([...client.checklist, key])]
-      : client.checklist.filter((item) => item !== key);
+  async setMarketplaceStatus(
+    clientId: string,
+    marketplace: Marketplace,
+    status: MarketplaceStatus,
+    actorId: string,
+  ) {
+    const client = findClient(clientId);
+    if (!targetMarketplaces(client).includes(marketplace))
+      throw new Error("Marketplace is not in the onboarding plan.");
+    const previous = marketplaceStatus(client, marketplace);
+    if (previous === status) return snapshot();
+    client.marketplaceStatuses = {
+      ...client.marketplaceStatuses,
+      [marketplace]: status,
+    };
+    record(
+      clientId,
+      actorId,
+      "Marketplace status changed",
+      marketplace + " · " + previous + " → " + status,
+    );
+    return snapshot();
+  },
+  async setClientStatus(
+    clientId: string,
+    status: ClientStatus,
+    actorId: string,
+  ) {
+    const client = findClient(clientId);
+    if (client.status === status) return snapshot();
+    client.marketplaceStatuses = Object.fromEntries(
+      targetMarketplaces(client).map((marketplace) => [
+        marketplace,
+        marketplaceStatus(client, marketplace),
+      ]),
+    );
+    record(
+      clientId,
+      actorId,
+      "Client status changed",
+      client.status + " → " + status,
+    );
+    client.status = status;
+    return snapshot();
+  },
+  async addClientNote(
+    clientId: string,
+    actorId: string,
+    text: string,
+    mentions: string[],
+  ) {
+    findClient(clientId);
+    const note = text.trim();
+    if (!note || note.length > 2000)
+      throw new Error("Enter a note of up to 2,000 characters.");
+    record(clientId, actorId, "Note added", note);
+    for (const userId of new Set(mentions)) {
+      if (userId !== actorId && db.users.some((user) => user.id === userId)) {
+        db.clientNotices.unshift({
+          id: crypto.randomUUID(),
+          userId,
+          clientId,
+          kind: "Mentioned in client note",
+          at: now(),
+          read: false,
+        });
+      }
+    }
     return snapshot();
   },
   async markSectionRead(userId: string, ids: string[]) {
@@ -246,7 +390,35 @@ export const api = {
     actor: string,
     description: string,
   ) {
-    Object.assign(findTask(id), patch);
+    const task = findTask(id);
+    if (task.onboardingStep && patch.status && task.status !== patch.status) {
+      if (patch.status === "Complete") {
+        const blockers = incompleteDependencies(task, db.tasks);
+        if (blockers.length)
+          throw new Error("Blocked by: " + blockers.join(", "));
+      } else if (
+        task.status === "Complete" &&
+        db.tasks.some(
+          (item) =>
+            item.status === "Complete" &&
+            item.onboardingStep?.dependsOn.includes(id),
+        )
+      ) {
+        throw new Error("Reopen completed dependent steps first.");
+      }
+      if (
+        task.clientId &&
+        (patch.status === "Complete" || task.status === "Complete")
+      ) {
+        record(
+          task.clientId,
+          actor,
+          patch.status === "Complete" ? "Step completed" : "Step reopened",
+          task.title,
+        );
+      }
+    }
+    Object.assign(task, patch);
     log(id, actor, description);
     return snapshot();
   },
@@ -258,7 +430,10 @@ export const api = {
       throw new Error("Client could not be found.");
     const id = crypto.randomUUID();
     db.tasks.unshift({ ...input, id });
-    if (client) client.tasks.unshift(id);
+    if (client) {
+      client.tasks.unshift(id);
+      record(client.id, input.creatorId, "Task added", input.title);
+    }
     log(id, input.creatorId, "Created the task");
     input.assigneeIds
       .filter((userId) => userId !== input.creatorId)

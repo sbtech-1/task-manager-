@@ -8,3 +8,8 @@
 - Workspace tabs and mock data persist within the current browser tab's session. Duplicate tabs share the same underlying records. The demo starts as Aarav Mehta (Admin). Choosing Manager opens Ananya Rao's inbox and choosing User opens Meera Joshi's.
 - Presence is simulated from seeded last activity. An active account with activity in the last 30 minutes displays **ACTIVE**. Invitations are local demo entries.
 - Sales, Projects and Reports appear as rail placeholders. Create user is disabled. Existing task routes remain available.
+- Overall onboarding progress is the equally weighted average of target marketplace statuses at 0%, 25%, 50%, 75% and 100%. Checklist completion and client account status are tracked separately because marketplace review can happen outside the CRM.
+- Existing clients use their marketplace list when intake targets are unavailable. Saved legacy checklist ticks migrate to generated tasks where their prerequisites are satisfied. Seeded Live clients start with completed steps.
+- Template due dates use calendar days from the onboarding date at 5 PM browser local time. Listing and Ads team tasks go to the first active eligible team member, with the account manager as fallback. The account manager is a collaborator on tasks assigned to another team.
+- Listing and ad setup steps depend on the selected services. Dependencies on omitted optional steps are skipped. Reopen completed dependent steps before reopening a prerequisite.
+- Initial activity for legacy records uses the account manager and the original creation timestamp. @mentions create local Service Inbox notifications. Client notes and activity remain in the browser session.

@@ -23,13 +23,15 @@ Run `npm ci` and `npm run dev`, then open http://localhost:3000. The demo opens 
 1. In Billing & Activation, open Clients and choose **Add New Client**.
 2. Enter the brand and primary contact, choose current and target marketplaces, configure services, and mark document readiness. Confirm the details in Review before saving.
 3. Switch to Service and open Client Onboarding. The new client appears first when the directory is unfiltered.
-4. Open a client to check off marketplace work and add a task through the existing TaskForm. The shared DueDate component highlights overdue work.
-5. Use the sidebar's external-arrow icon, Ctrl+click or middle-click to open another workspace tab. Use arrow keys to change tabs and Delete to close the focused tab.
+4. Open a client and update a marketplace status. The header and both directories show the same onboarding progress. In **Work to do**, complete a prerequisite to unlock its dependent steps. The steps also appear under Tasks and in Service My Tasks. The shared DueDate component highlights overdue work.
+5. Open the client's **Activity** tab to see creation, status changes, task and step events, reminders and notes. Add a note with an @mention to generate a local Service Inbox notification.
+6. Use the sidebar's external-arrow icon, Ctrl+click or middle-click to open another workspace tab. Use arrow keys to change tabs and Delete to close the focused tab.
 
 ## Components
 
 - Workspace navigation includes SectionRail, SectionSidebar, WorkspaceTabs, TabItem and WorkspaceLink. Zustand manages session-persisted tabs and the active page is reflected in the URL.
-- Onboarding includes ClientOnboardingList, BillingClientsList, ClientDirectory, ClientFilters, AddNewClientModal, ClientForm, ClientReview, ClientDetailPage, ClientTasks and ClientWorkChecklist.
+- Onboarding includes the shared directories and form, MarketplaceProgressGrid, OnboardingProgress, OnboardingChecklist, ActivityTimeline and NoteComposer.
+- Marketplace templates live in `src/lib/onboardingTemplates.ts`. Tasks hold the step completion state. Client activity entries are written through `src/lib/activity.ts` and the mock API.
 - Section dashboards and inboxes use the React Query workspace adapter. Client creation, checklist changes and task assignments use `src/lib/api.ts`.
 - Users includes name and email search, role, account status, demo presence, last activity and an invite dialog.
 

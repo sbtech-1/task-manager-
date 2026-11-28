@@ -38,7 +38,7 @@ export function ClientForm({
   onClose: () => void;
   onSaved: () => void;
 }) {
-  const { data, run, pending, error } = useWorkspace();
+  const { data, user, run, pending, error } = useWorkspace();
   const [step, setStep] = useState(0);
   const {
     register,
@@ -86,47 +86,50 @@ export function ClientForm({
   const save = (values: ClientFormValues) =>
     run(
       () =>
-        api.createClient({
-          name: values.name,
-          accountManagerId: values.accountManagerId,
-          marketplaces: [
-            ...new Set([...values.sellsOn, ...values.marketplaces]),
-          ],
-          intake: {
-            contactName: values.contactName,
-            mobile: values.mobile,
-            email: values.email,
-            city: values.city,
-            category: values.category,
-            gst: values.gst,
-            sellsOn: values.sellsOn,
-            growOn: values.marketplaces,
-            monthlySales: values.monthlySales,
-            productCount: values.productCount,
-            documentsReady: values.documentsReady,
-            notes: values.notes,
-            confirmedAt: new Date().toISOString(),
+        api.createClient(
+          {
+            name: values.name,
+            accountManagerId: values.accountManagerId,
+            marketplaces: [
+              ...new Set([...values.sellsOn, ...values.marketplaces]),
+            ],
+            intake: {
+              contactName: values.contactName,
+              mobile: values.mobile,
+              email: values.email,
+              city: values.city,
+              category: values.category,
+              gst: values.gst,
+              sellsOn: values.sellsOn,
+              growOn: values.marketplaces,
+              monthlySales: values.monthlySales,
+              productCount: values.productCount,
+              documentsReady: values.documentsReady,
+              notes: values.notes,
+              confirmedAt: new Date().toISOString(),
+            },
+            onboardingDate: values.onboardingDate,
+            reminder: values.reminderDate
+              ? {
+                  date: values.reminderDate,
+                  note: values.reminderNote,
+                  repeat: values.repeat,
+                }
+              : null,
+            bundle: values.services.length
+              ? {
+                  services: values.services,
+                  startDate: values.startDate,
+                  validityMonths: months[values.validity],
+                  endDate: bundleEndDate(
+                    values.startDate,
+                    months[values.validity],
+                  ),
+                }
+              : null,
           },
-          onboardingDate: values.onboardingDate,
-          reminder: values.reminderDate
-            ? {
-                date: values.reminderDate,
-                note: values.reminderNote,
-                repeat: values.repeat,
-              }
-            : null,
-          bundle: values.services.length
-            ? {
-                services: values.services,
-                startDate: values.startDate,
-                validityMonths: months[values.validity],
-                endDate: bundleEndDate(
-                  values.startDate,
-                  months[values.validity],
-                ),
-              }
-            : null,
-        }),
+          user.id,
+        ),
       onSaved,
     );
   return (

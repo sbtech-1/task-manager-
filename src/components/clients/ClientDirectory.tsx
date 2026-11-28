@@ -4,6 +4,7 @@ import { ArrowUpRight, Building2 } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace";
 import { displayDate } from "@/lib/dates";
 import { openTaskCount } from "@/lib/onboarding";
+import { OnboardingProgress } from "./OnboardingProgress";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { WorkspaceLink } from "@/components/layout/WorkspaceLink";
 import { Avatar } from "@/components/common/Avatar";
@@ -76,6 +77,7 @@ export function ClientDirectory({
                     "Account manager",
                     "Onboarding date",
                     "Status",
+                    "Onboarding progress",
                     "Open tasks",
                   ].map((label) => (
                     <th className="whitespace-nowrap" scope="col" key={label}>
@@ -124,6 +126,9 @@ export function ClientDirectory({
                       </td>
                       <td>
                         <ClientStatusBadge status={client.status} />
+                      </td>
+                      <td className="text-center tabular-nums">
+                        <OnboardingProgress client={client} />
                       </td>
                       <td className="text-center tabular-nums">
                         {openTaskCount(client, data.tasks)}
