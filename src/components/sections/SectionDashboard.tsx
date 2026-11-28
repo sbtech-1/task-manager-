@@ -10,6 +10,8 @@ import { StatCard } from "@/components/dashboard/StatCard";
 import { DueDate } from "@/components/common/DueDate";
 import { EmptyState } from "@/components/common/EmptyState";
 import { PaymentsRenewals } from "./PaymentsRenewals";
+import { needsAttention } from "@/components/clients/ClientSignals";
+import { daysRemaining } from "@/lib/renewals";
 export function SectionDashboard({ section }: { section: OperatingSection }) {
   const { data } = useWorkspace();
   const service = section === "service";
@@ -33,7 +35,7 @@ export function SectionDashboard({ section }: { section: OperatingSection }) {
             : "Track service bundles, billing tasks, and marketplace activation."
         }
       />
-      <div className="mb-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
+      <div className="figure-band mb-6">
         <StatCard
           label={service ? "Clients onboarding" : "Clients with bundles"}
           value={relevant.length}
@@ -60,7 +62,7 @@ export function SectionDashboard({ section }: { section: OperatingSection }) {
         />
       </div>
       <div className="grid gap-4 xl:grid-cols-2">
-        <section className="surface p-5">
+        <section className="dashboard-section xl:order-2">
           <h2>{service ? "Recent onboarding" : "Service bundle dates"}</h2>
           {relevant.length ? (
             <ul className="mt-3 divide-y divide-line">
@@ -90,8 +92,8 @@ export function SectionDashboard({ section }: { section: OperatingSection }) {
             <EmptyState title="No clients in this view" />
           )}
         </section>
-        <section className="surface p-5">
-          <h2>Overdue work</h2>
+        <section className="dashboard-section xl:order-1">
+          <h2>Needs attention</h2>
           {overdue.length ? (
             <ul className="mt-3 divide-y divide-line">
               {overdue.slice(0, 6).map((task) => (
@@ -109,9 +111,56 @@ export function SectionDashboard({ section }: { section: OperatingSection }) {
                 </li>
               ))}
             </ul>
-          ) : (
-            <EmptyState title="No overdue tasks" />
-          )}
+          ) : null}
+          <ul className="divide-y divide-line text-sm">
+            {clients
+              .filter((client) => needsAttention(client, data.clientActivity))
+              .slice(0, 3)
+              .map((client) => (
+                <li
+                  key={"stalled-"+client.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+                >
+                  <WorkspaceLink
+                    href={"/clients/" + client.id}
+                    label={client.name}
+                    className="font-medium hover:underline"
+                  >
+                    {client.name}
+                  </WorkspaceLink>
+                  <span className="text-xs text-overdue">
+                    No recent activity
+                  </span>
+                </li>
+              ))}
+            {clients
+              .filter(
+                (client) =>
+                  client.reminder && daysRemaining(client.reminder.date) <= 0,
+              )
+              .slice(0, 3)
+              .map((client) => (
+                <li
+                  key={"reminder-"+client.id}
+                  className="flex flex-wrap items-center justify-between gap-2 py-2.5"
+                >
+                  <WorkspaceLink
+                    href={"/clients/" + client.id}
+                    label={client.name}
+                    className="font-medium hover:underline"
+                  >
+                    {client.name}
+                  </WorkspaceLink>
+                  <span className="text-xs text-muted">Reminder due</span>
+                </li>
+              ))}
+          </ul>
+          {!overdue.length &&
+            !clients.some(
+              (client) =>
+                needsAttention(client, data.clientActivity) ||
+                (client.reminder && daysRemaining(client.reminder.date) <= 0),
+            ) && <EmptyState title="Nothing needs attention" />}
         </section>
       </div>
       {!service && <PaymentsRenewals />}

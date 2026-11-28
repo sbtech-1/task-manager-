@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import { Wallet } from "lucide-react";
+
 import { useWorkspace } from "@/lib/workspace";
 import { buckets, inBucket, money } from "@/lib/renewals";
 import { displayDate } from "@/lib/dates";
@@ -26,38 +26,52 @@ export function PaymentsRenewals() {
   );
   const groups = [...new Set(filtered.map((row) => row[group]))].sort();
   return (
-    <section className="surface mt-5 p-5">
-      <h2 className="flex items-center gap-2">
-        <Wallet size={21} /> Payments and renewals
-      </h2>
+    <section className="dashboard-section mt-6">
+      <h2 className="flex items-center gap-2">Payments and renewals</h2>
       <p className="mt-1 text-sm text-muted">
         Illustrative amounts and due dates
       </p>
-      <div className="my-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
-        {buckets.map((item) => {
-          const matches = rows.filter((row) => inBucket(row.due, item));
-          return (
-            <button
-              key={item}
-              aria-pressed={bucket === item}
-              className={
-                "rounded-lg border p-3 text-left " +
-                (bucket === item ? "border-accent bg-soft" : "border-line")
-              }
-              onClick={() => setBucket(item)}
-            >
-              <span className="block text-xs font-semibold">{item}</span>
-              <span className="my-1 block text-lg font-bold">
-                {money.format(
-                  matches.reduce((sum, row) => sum + row.amount, 0),
-                )}
-              </span>
-              <span className="text-xs text-muted">
-                {matches.length} payments
-              </span>
-            </button>
-          );
-        })}
+      <div className="my-4 overflow-auto border-y border-line">
+        <table className="w-full text-sm">
+          <thead>
+            <tr>
+              <th scope="col">Payment window</th>
+              <th scope="col" className="text-right">
+                Payments
+              </th>
+              <th scope="col" className="text-right">
+                Amount
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            {buckets.map((item) => {
+              const matches = rows.filter((row) => inBucket(row.due, item));
+              return (
+                <tr
+                  key={item}
+                  className={bucket === item ? "bg-soft" : "hover:bg-paper"}
+                >
+                  <td>
+                    <button
+                      aria-pressed={bucket === item}
+                      className="text-left font-medium hover:underline"
+                      onClick={() => setBucket(item)}
+                    >
+                      {item}
+                    </button>
+                  </td>
+                  <td className="text-right">{matches.length}</td>
+                  <td className="whitespace-nowrap text-right">
+                    {money.format(
+                      matches.reduce((sum, row) => sum + row.amount, 0),
+                    )}
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
       </div>
       <div className="mb-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
         {(["company", "marketplace", "brand"] as const).map((key) => (
@@ -104,7 +118,15 @@ export function PaymentsRenewals() {
               <tr>
                 {["Company", "Marketplace", "Brand", "Due date", "Amount"].map(
                   (label) => (
-                    <th key={label} scope="col">
+                    <th
+                      key={label}
+                      scope="col"
+                      className={
+                        label === "Amount" || label === "Due date"
+                          ? "text-right"
+                          : undefined
+                      }
+                    >
                       {label}
                     </th>
                   ),
@@ -133,7 +155,7 @@ export function PaymentsRenewals() {
                       <td className="whitespace-nowrap">
                         {displayDate(row.due, "MMM d, yyyy")}
                       </td>
-                      <td>{money.format(row.amount)}</td>
+                      <td className="text-right">{money.format(row.amount)}</td>
                     </tr>
                   ))}
               </tbody>
