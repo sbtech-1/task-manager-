@@ -2,13 +2,13 @@ import type { ClientStatus } from "@/types";
 export function ClientStatusBadge({ status }: { status: ClientStatus }) {
   const color =
     status === "Live"
-      ? "bg-success/10 text-success"
+      ? "text-success"
       : status === "In onboarding"
-        ? "bg-soft text-sidebar"
-        : "bg-canvas text-muted";
+        ? "text-info"
+        : "text-muted";
   return (
-    <span className={"chip gap-1.5 " + color}>
-      <span className="size-1.5 rounded-full bg-current" aria-hidden="true" />
+    <span className={"status-dot " + color}>
+
       {status}
     </span>
   );

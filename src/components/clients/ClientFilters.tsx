@@ -20,7 +20,7 @@ export function ClientFilters({
   const set = (key: keyof typeof value, next: string) =>
     onChange({ ...value, [key]: next });
   return (
-    <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-2 xl:grid-cols-5">
+    <div className="grid gap-3 border-b border-line bg-canvas/50 p-3 sm:grid-cols-2 xl:grid-cols-5">
       <label>
         Search clients
         <span className="relative">

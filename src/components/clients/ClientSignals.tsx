@@ -20,7 +20,7 @@ export function ClientSignals({
   return (
     <div className="flex flex-wrap gap-1">
       {ending && (
-        <span className="chip bg-soft">
+        <span className="text-xs text-muted">
           Service ending soon · {ending}-day window
         </span>
       )}

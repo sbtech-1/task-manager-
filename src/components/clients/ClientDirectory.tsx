@@ -1,6 +1,5 @@
 "use client";
 import { useState, type ReactNode } from "react";
-import { ArrowUpRight, Building2 } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace";
 import { displayDate } from "@/lib/dates";
 import { openTaskCount } from "@/lib/onboarding";
@@ -15,7 +14,6 @@ import { WorkspaceLink } from "@/components/layout/WorkspaceLink";
 import { Avatar } from "@/components/common/Avatar";
 import { EmptyState } from "@/components/common/EmptyState";
 import { ClientFilters, emptyClientFilters } from "./ClientFilters";
-import { MarketplaceChips } from "./MarketplaceChips";
 import { ClientStatusBadge } from "./ClientStatusBadge";
 export function ClientDirectory({
   billing = false,
@@ -56,7 +54,7 @@ export function ClientDirectory({
       >
         {children}
       </PageHeader>
-      <section className="surface">
+      <section className="min-w-0 border-y border-line bg-paper">
         <div className="flex items-center justify-between gap-3 border-b border-line p-4">
           <h2>Client directory</h2>
           <span className="chip" aria-live="polite">
@@ -104,7 +102,7 @@ export function ClientDirectory({
         />
         {clients.length ? (
           <div
-            className="overflow-x-auto"
+            className="max-h-[65vh] overflow-auto"
             tabIndex={0}
             aria-label="Client directory table"
           >
@@ -117,10 +115,10 @@ export function ClientDirectory({
                     "Account manager",
                     "Onboarding date",
                     "Status",
-                    "Onboarding progress",
+                    "Progress",
                     "Open tasks",
                   ].map((label) => (
-                    <th className="whitespace-nowrap" scope="col" key={label}>
+                    <th className={"whitespace-nowrap "+(["Open tasks","Onboarding date","Progress"].includes(label)?"text-right":"")} scope="col" key={label}>
                       {label}
                     </th>
                   ))}
@@ -133,27 +131,20 @@ export function ClientDirectory({
                   );
                   return (
                     <tr
-                      className="transition-colors last:[&>td]:border-b-0 hover:bg-canvas/60"
+                      className="row-link last:[&>td]:border-b-0 hover:bg-canvas"
                       key={client.id}
                     >
                       <td className="min-w-44">
                         <WorkspaceLink
                           href={"/clients/" + client.id}
                           label={client.name}
-                          className="inline-flex items-center gap-2.5 font-semibold hover:underline"
+                          className="inline-flex font-semibold hover:underline"
                         >
-                          <span className="grid size-9 shrink-0 place-items-center rounded-lg bg-soft">
-                            <Building2 size={20} />
-                          </span>
-                          <span>{client.name}</span>
-                          <ArrowUpRight
-                            size={16}
-                            className="shrink-0 text-muted"
-                          />
+                          {client.name}
                         </WorkspaceLink>
                       </td>
                       <td className="min-w-40">
-                        <MarketplaceChips items={client.marketplaces} />
+                        <span className="text-xs text-muted" title={client.marketplaces.join(", ")}>{client.marketplaces.length === 1 ? client.marketplaces[0] : client.marketplaces[0] + " +" + (client.marketplaces.length - 1)}</span>
                       </td>
                       <td className="whitespace-nowrap">
                         <span className="inline-flex items-center gap-2">
@@ -161,7 +152,7 @@ export function ClientDirectory({
                           {manager?.name ?? "Unassigned"}
                         </span>
                       </td>
-                      <td className="whitespace-nowrap text-muted">
+                      <td className="whitespace-nowrap text-right text-muted">
                         {displayDate(client.onboardingDate, "MMM d, yyyy")}
                       </td>
                       <td>
@@ -171,10 +162,10 @@ export function ClientDirectory({
                           entries={data.clientActivity}
                         />
                       </td>
-                      <td className="text-center tabular-nums">
+                      <td className="text-right tabular-nums">
                         <OnboardingProgress client={client} />
                       </td>
-                      <td className="text-center tabular-nums">
+                      <td className="text-right tabular-nums">
                         {openTaskCount(client, data.tasks)}
                       </td>
                     </tr>
@@ -190,7 +181,7 @@ export function ClientDirectory({
             }
             description={
               data.clients.length
-                ? "Try another search or clear the filters."
+                ? "Clear your filters or add a client."
                 : "Clients added in Billing & Activation will appear here."
             }
           />
