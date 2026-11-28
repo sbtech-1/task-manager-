@@ -25,9 +25,24 @@ export function useWorkspace() {
   if (!value) throw new Error("Workspace provider is missing.");
   return value;
 }
-export function ScopedTasks({filter,children}:{filter:(task:Task)=>boolean;children:ReactNode}){
-  const workspace=useWorkspace();
-  return <Context.Provider value={{...workspace,data:{...workspace.data,tasks:workspace.data.tasks.filter(filter)}}}>{children}</Context.Provider>;
+export function ScopedTasks({
+  filter,
+  children,
+}: {
+  filter: (task: Task) => boolean;
+  children: ReactNode;
+}) {
+  const workspace = useWorkspace();
+  return (
+    <Context.Provider
+      value={{
+        ...workspace,
+        data: { ...workspace.data, tasks: workspace.data.tasks.filter(filter) },
+      }}
+    >
+      {children}
+    </Context.Provider>
+  );
 }
 function WorkspaceQuery({ children }: { children: ReactNode }) {
   const [role, setRole] = useState<Role>("Admin");

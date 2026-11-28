@@ -1,0 +1,7 @@
+Sellers Buddy | Marketplace Launch
+Catalogue review checklist
+
+1. Match SKU, GTIN and brand fields against the approved catalogue.
+2. Check product image dimensions and backgrounds by marketplace.
+3. Confirm variation attributes and parent-child relationships.
+4. Record any rejected SKUs in the account review notes.

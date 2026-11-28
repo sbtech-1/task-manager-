@@ -14,17 +14,29 @@ export interface User {
   invitedBy?: string;
   invitedDate: string;
 }
-export type Marketplace = typeof import("@/lib/onboarding").marketplaces[number];
-export type BundleService = typeof import("@/lib/onboarding").bundleServices[number];
-export type ClientStatus = typeof import("@/lib/onboarding").clientStatuses[number];
+export type Marketplace =
+  (typeof import("@/lib/onboarding").marketplaces)[number];
+export type BundleService =
+  (typeof import("@/lib/onboarding").bundleServices)[number];
+export type ClientStatus =
+  (typeof import("@/lib/onboarding").clientStatuses)[number];
 export interface Client {
   id: string;
   name: string;
   accountManagerId: string;
   marketplaces: Marketplace[];
   onboardingDate: string;
-  reminder: {date:string;note:string;repeat:typeof import("@/lib/onboarding").repeatOptions[number]} | null;
-  bundle: {services:BundleService[];startDate:string;validityMonths:1|3|6|12;endDate:string} | null;
+  reminder: {
+    date: string;
+    note: string;
+    repeat: (typeof import("@/lib/onboarding").repeatOptions)[number];
+  } | null;
+  bundle: {
+    services: BundleService[];
+    startDate: string;
+    validityMonths: 1 | 3 | 6 | 12;
+    endDate: string;
+  } | null;
   status: ClientStatus;
   tasks: string[];
   checklist: string[];
