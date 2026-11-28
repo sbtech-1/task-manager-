@@ -22,7 +22,7 @@ export function NotificationBell() {
       {total > 0 && (
         <span
           aria-hidden="true"
-          className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-accent px-0.5 text-[10px] font-bold text-sidebar"
+          className="absolute right-0.5 top-0.5 grid min-w-4 place-items-center rounded-full bg-sidebar px-0.5 text-[10px] font-bold text-paper"
         >
           {total}
         </span>

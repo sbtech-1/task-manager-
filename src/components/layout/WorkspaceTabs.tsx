@@ -41,7 +41,7 @@ export function WorkspaceTabs() {
     <div
       role="tablist"
       aria-label="Workspace tabs"
-      className="flex min-h-11 gap-1 overflow-x-auto border-b border-line bg-canvas px-2 pt-1 sm:px-4"
+      className="flex h-9 gap-0 overflow-x-auto border-b border-line bg-paper px-2 sm:px-4"
     >
       {tabs.map((tab, index) => (
         <TabItem

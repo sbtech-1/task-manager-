@@ -11,9 +11,9 @@ export function SectionSidebar({
 }) {
   const items = navigation(section);
   return (
-    <aside className="h-full w-52 shrink-0 border-r border-line bg-paper px-3 py-5">
-      <div className="mb-7 px-2">
-        <p className="text-[10px] font-semibold uppercase tracking-widest text-muted">
+    <aside className="h-full w-48 shrink-0 border-r border-line bg-paper px-3 py-5">
+      <div className="mb-5 px-2">
+        <p className="text-xs font-medium text-muted">
           Sellers Buddy
         </p>
         <p className="mt-1 text-base font-bold">{sectionById(section).label}</p>
@@ -42,7 +42,7 @@ export function SectionSidebar({
                     : "text-muted hover:bg-canvas hover:text-ink")
                 }
               >
-                <Icon className="shrink-0" size={21} />
+                <Icon className="shrink-0" size={20} />
                 <span>{label}</span>
               </WorkspaceLink>
             );

@@ -1,7 +1,7 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { sectionFor } from "@/lib/sections";
+import { sectionFor, sectionById } from "@/lib/sections";
 import { useTabsStore } from "@/lib/useTabsStore";
 import { SectionRail } from "./SectionRail";
 import { SectionSidebar } from "./SectionSidebar";
@@ -21,7 +21,7 @@ function Shell({ children }: { children: ReactNode }) {
   const close = () => setOpen(false);
   return (
     <div
-      className="min-h-screen md:grid md:grid-cols-[18.5rem_minmax(0,1fr)]"
+      className="min-h-screen md:grid md:grid-cols-[16.75rem_minmax(0,1fr)]"
       onKeyDown={(event) => {
         if (event.key === "Escape") close();
       }}
@@ -53,6 +53,7 @@ function Shell({ children }: { children: ReactNode }) {
           <Topbar
             open={open}
             toggle={() => setOpen(!open)}
+            breadcrumb={sectionById(section).label}
             search={<WorkspaceSearch />}
             actions={<CommandPalette />}
             notifications={<NotificationBell />}
@@ -60,7 +61,7 @@ function Shell({ children }: { children: ReactNode }) {
           />
           <WorkspaceTabs />
         </div>
-        <main className="mx-auto max-w-[1550px] p-4 md:p-7 xl:p-9">
+        <main className="mx-auto max-w-[1550px] p-4 md:p-6 xl:p-8">
           <div
             id="workspace-panel"
             role="tabpanel"

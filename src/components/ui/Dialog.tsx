@@ -33,7 +33,7 @@ export function Dialog({
               trigger.current.focus();
             }
           }}
-          className={`fixed z-50 overflow-auto bg-paper p-5 shadow-xl sm:p-7 ${panel ? "inset-y-0 right-0 w-full max-w-2xl" : "left-1/2 top-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-lg"}`}
+          className={`fixed z-50 panel-motion overflow-auto bg-paper p-5 shadow-lg sm:p-7 ${panel ? "inset-y-0 right-0 w-full max-w-2xl" : "left-1/2 top-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-xl -translate-x-1/2 -translate-y-1/2 rounded-lg"}`}
         >
           <div className="mb-5 flex items-center justify-between gap-3">
             <DialogPrimitive.Title asChild>

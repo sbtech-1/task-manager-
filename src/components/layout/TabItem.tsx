@@ -20,10 +20,10 @@ export function TabItem({
     <div
       role="presentation"
       className={
-        "flex shrink-0 items-center rounded-t-md border border-b-0 " +
+        "group flex shrink-0 items-center border-b-2 border-r border-r-line " +
         (active
-          ? "border-line bg-paper text-ink"
-          : "border-transparent text-muted hover:bg-paper/70")
+          ? "border-b-sidebar bg-paper text-ink"
+          : "border-b-transparent text-muted hover:bg-canvas")
       }
     >
       <button
@@ -36,14 +36,14 @@ export function TabItem({
         onKeyDown={onKeyDown}
         className="flex max-w-56 items-center gap-2 px-3 py-2 text-xs font-semibold"
       >
-        <Icon size={20} className="shrink-0" />
+        <Icon size={16} className="shrink-0" />
         <span className="truncate">{tab.label}</span>
       </button>
       <button
         aria-label={"Close " + tab.label + " tab"}
         tabIndex={active ? 0 : -1}
         onClick={onClose}
-        className="mr-1 rounded p-1 hover:bg-line"
+        className={"mr-1 rounded p-1 hover:bg-soft focus:opacity-100 " + (active ? "opacity-100" : "opacity-0 group-hover:opacity-100")}
       >
         <X size={16} />
       </button>
