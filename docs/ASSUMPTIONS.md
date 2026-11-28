@@ -18,3 +18,4 @@
 - Legacy Ready entries carry forward as Ready. A document marked Ready or Requested is pending until it is Received or Verified. Drive links are stored as URLs. Copies of reminders stay on the clipboard.
 - The workspace keeps one full onboarding draft per browser tab. Quick add uses today's onboarding date, has no bundle or reminder, and generates the base marketplace steps.
 - The client view is a local preview and omits internal notes, internal tasks and document links. It uses the current browser session. Print summary prints this view.
+- Journey progress continues to use the existing marketplace status percentage. The journey highlights the first unblocked task already underway, or the first unblocked unfinished task. Estimated time to live counts calendar days to the latest remaining due date. When no future due dates remain, the journey calls out due or overdue work.

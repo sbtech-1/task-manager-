@@ -31,7 +31,7 @@ Run `npm ci` and `npm run dev`, then open http://localhost:3000. The demo opens 
 ## Components
 
 - Workspace navigation includes SectionRail, SectionSidebar, WorkspaceTabs, TabItem and WorkspaceLink. Zustand manages session-persisted tabs and the active page is reflected in the URL.
-- Onboarding includes the shared directories and form, MarketplaceProgressGrid, OnboardingProgress, OnboardingChecklist, ActivityTimeline and NoteComposer.
+- Onboarding includes the shared directories and form, MarketplaceJourney, OnboardingProgress, OnboardingChecklist, ActivityTimeline and NoteComposer.
 - Marketplace templates live in `src/lib/onboardingTemplates.ts`. Tasks hold the step completion state. Client activity entries are written through `src/lib/activity.ts` and the mock API.
 - Section dashboards and inboxes use the React Query workspace adapter. Client creation, checklist changes and task assignments use `src/lib/api.ts`.
 - Users includes name and email search, role, account status, demo presence, last activity and an invite dialog.
@@ -51,3 +51,7 @@ Use `npm run lint`, `npm run type-check` and `npm run build` to verify the proje
 The navigation, dashboards, client directory and detail, forms, list screens, client preview and command palette use the updated cool-neutral palette and compact Inter typography. Client detail groups the existing workflow into Overview, Work to do, Activity and Documents.
 
 See the [design audit](design/AUDIT.md), [plan](design/PLAN.md), [critique](design/CRITIQUE.md) and matching screenshots in [before](design/before/) and [after](design/after/).
+
+## Client Overview journey
+
+Open `/clients/c1` to see each target marketplace's ordered tasks, due dates, owners and blockers. Each step opens the existing task detail. The estimated time to live uses the latest due date among unfinished onboarding tasks.

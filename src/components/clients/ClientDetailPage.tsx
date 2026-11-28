@@ -16,7 +16,7 @@ import { MarketplaceChips } from "./MarketplaceChips";
 import { ClientStatusBadge } from "./ClientStatusBadge";
 import { OnboardingChecklist } from "./OnboardingChecklist";
 import { OnboardingProgress } from "./OnboardingProgress";
-import { MarketplaceProgressGrid } from "./MarketplaceProgressGrid";
+import { MarketplaceJourney } from "./MarketplaceJourney";
 import { ActivityTimeline } from "./ActivityTimeline";
 import { ClientTasks } from "./ClientTasks";
 import { IntakeSummary } from "./IntakeSummary";
@@ -97,7 +97,7 @@ export function ClientDetailPage({ id }: { id: string }) {
           >
             {tab === "overview" && (
               <div className="space-y-5">
-                <MarketplaceProgressGrid client={client} />
+                <MarketplaceJourney client={client} />
                 <ClientTasks client={client} />
                 {intake && (
                   <section className="dashboard-section space-y-3">
