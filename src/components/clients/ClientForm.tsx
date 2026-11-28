@@ -173,25 +173,25 @@ export function ClientForm({
           });
       }}
     >
-      <ol aria-label="Onboarding steps" className="grid grid-cols-4 gap-2">
-        {clientFormSteps.map((item, index) => (
-          <li
-            key={item.title}
-            aria-current={step === index ? "step" : undefined}
-            className={
-              "border-t-4 pt-2 text-xs font-semibold " +
-              (index <= step
-                ? "border-accent text-ink"
-                : "border-line text-muted")
-            }
-          >
-            {item.title}
-          </li>
-        ))}
-      </ol>
-      <div>
-        <h3 className="font-semibold">{clientFormSteps[step].title}</h3>
-        <p className="mt-1 text-sm text-muted">{descriptions[step]}</p>
+      <div className="space-y-2">
+        <h3 className="text-sm font-semibold" aria-live="polite">
+          Step {step + 1} of {clientFormSteps.length}:{" "}
+          {clientFormSteps[step].title}
+        </h3>
+        <div
+          className="h-1 overflow-hidden rounded bg-soft"
+          role="progressbar"
+          aria-label="Onboarding form progress"
+          aria-valuenow={step + 1}
+          aria-valuemin={0}
+          aria-valuemax={clientFormSteps.length}
+        >
+          <div
+            className="h-full bg-secondary transition-[width] duration-150 ease-out"
+            style={{ width: ((step + 1) / clientFormSteps.length) * 100 + "%" }}
+          />
+        </div>
+        <p className="max-w-prose text-sm text-muted">{descriptions[step]}</p>
       </div>
       {step === 0 && (
         <div className="grid gap-4">
@@ -284,7 +284,7 @@ export function ClientForm({
               />
             )}
           />
-          <div className="grid gap-3 sm:grid-cols-2">
+          <div className="grid gap-3">
             <label>
               Bundle start date
               <input type="date" {...register("startDate")} />
@@ -309,7 +309,7 @@ export function ClientForm({
           )}
           <fieldset className="grid gap-3 border-t border-line pt-3">
             <legend className="pr-2 text-sm font-semibold">Reminder</legend>
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3">
               <label>
                 Reminder date
                 <input type="date" {...register("reminderDate")} />
@@ -383,7 +383,7 @@ export function ClientForm({
       <p role="status" className="text-sm text-muted">
         {draftMessage}
       </p>
-      <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+      <div className="form-footer">
         <Button
           onClick={() => {
             try {

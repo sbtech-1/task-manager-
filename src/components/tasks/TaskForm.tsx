@@ -113,7 +113,7 @@ export function TaskForm({
         </label>
         <ErrorText id={id + "-title"} message={errors.title?.message} />
       </div>
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid gap-3">
         {clientId ? (
           <input type="hidden" {...register("projectId")} />
         ) : (

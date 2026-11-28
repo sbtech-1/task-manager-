@@ -15,7 +15,7 @@ function FieldError({ message }: { message?: string }) {
 }
 export function BrandContactFields({ register, errors }: Fields) {
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4">
       <label>
         Contact name *
         <input
@@ -77,7 +77,7 @@ export function BrandContactFields({ register, errors }: Fields) {
 }
 export function BusinessVolumeFields({ register, errors }: Fields) {
   return (
-    <div className="grid gap-3 sm:grid-cols-2">
+    <div className="grid gap-3">
       <label>
         Current monthly online sales
         <select {...register("monthlySales")}>

@@ -20,7 +20,7 @@ export function ChoiceChips<T extends string>({
             className={
               "flex min-h-10 cursor-pointer items-center gap-2 rounded-md border px-3 text-sm " +
               (value.includes(item)
-                ? "border-accent bg-soft text-ink"
+                ? "border-secondary bg-soft text-ink"
                 : "border-line bg-paper text-muted hover:bg-canvas")
             }
             key={item}

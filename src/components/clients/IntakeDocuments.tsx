@@ -28,7 +28,7 @@ export function IntakeDocuments({
               {documentLabel(doc.id, businessType)}
             </legend>
             <p className="mb-2 text-xs text-muted">{doc.hint}</p>
-            <div className="grid gap-2 sm:grid-cols-2">
+            <div className="grid gap-2">
               <label>
                 Status
                 <select

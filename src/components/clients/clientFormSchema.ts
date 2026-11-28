@@ -124,7 +124,7 @@ export const clientFormSteps = [
     ],
   },
   {
-    title: "Marketplaces & services",
+    title: "Marketplaces and services",
     fields: [
       "sellsOn",
       "marketplaces",
@@ -139,5 +139,5 @@ export const clientFormSteps = [
     ],
   },
   { title: "Documents", fields: ["documentDetails"] },
-  { title: "Review & submit", fields: ["notes", "confirmed"] },
+  { title: "Review and submit", fields: ["notes", "confirmed"] },
 ] satisfies { title: string; fields: (keyof ClientFormValues)[] }[];

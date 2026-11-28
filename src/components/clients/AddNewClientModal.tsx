@@ -49,7 +49,7 @@ export function AddNewClientModal({
           role="status"
           className="basis-full text-sm font-medium text-success"
         >
-          Client added to Billing and Service.
+          Client saved.
         </p>
       )}
     </>
