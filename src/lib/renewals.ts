@@ -25,8 +25,8 @@ export function endingSoon(client: Client) {
         : 30
     : null;
 }
-export function hasStalled(at: string) {
-  return daysRemaining(at) <= -5;
+export function hasStalled(at: string, now = new Date()) {
+  return daysRemaining(at, now) <= -5;
 }
 export const money = new Intl.NumberFormat("en-IN", {
   style: "currency",

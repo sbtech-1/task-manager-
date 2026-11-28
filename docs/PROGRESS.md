@@ -6,7 +6,7 @@ Run `npm ci` and `npm run dev`, then open http://localhost:3000. The demo opens 
 
 | URL                   | What to show                                                                        |
 | --------------------- | ----------------------------------------------------------------------------------- |
-| `/home`               | Workspace overview and section navigation                                           |
+| `/home`               | Role-aware Today view with attention, upcoming work and team workload                |
 | `/service/onboarding` | Search and filter the shared client directory or start onboarding                                       |
 | `/service/dashboard`  | Recent onboarding, service workload and overdue work                                |
 | `/service/inbox`      | Client creation, reminders, mentions and service task notifications                 |
@@ -55,3 +55,7 @@ See the [design audit](design/AUDIT.md), [plan](design/PLAN.md), [critique](desi
 ## Client Overview journey
 
 Open `/clients/c1` to see each target marketplace's ordered tasks, due dates, owners and blockers. Each step opens the existing task detail. The estimated time to live uses the latest due date among unfinished onboarding tasks.
+
+## Today
+
+Open `/home` and switch demo roles to compare the workspace, team and personal views. The attention list surfaces due reminders, overdue tasks, pending documents and inactive clients. Upcoming work uses a seven-day horizon. Admin and Manager have a workload table.
