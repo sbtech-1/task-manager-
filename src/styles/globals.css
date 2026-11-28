@@ -1,20 +1,64 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
 @layer base {
-  body { @apply bg-canvas font-sans text-ink antialiased; }
-  :focus-visible { @apply outline outline-2 outline-offset-2 outline-accent; }
-  input, select, textarea { @apply rounded-md border border-line bg-paper px-3 py-2 text-sm; }
-  label { @apply grid gap-1.5 text-sm font-medium; }
-  h1 { @apply text-3xl font-bold tracking-tight; }
-  h2 { @apply text-lg font-semibold tracking-tight; }
-  th { @apply bg-canvas text-left text-xs font-semibold text-muted; }
-  td, th { @apply border-b border-line px-4 py-3; }
+  :root {
+    --sidebar: 31 36 48;
+    --accent: 242 106 33;
+    --canvas: 246 247 249;
+    --paper: 255 255 255;
+    --ink: 31 36 48;
+    --secondary: 66 76 95;
+    --muted: 87 99 118;
+    --line: 223 227 234;
+    --soft: 237 240 245;
+    --nav: 198 205 218;
+    --selected: 43 50 65;
+    --success: 24 108 73;
+    --overdue: 180 35 24;
+    --warning: 131 81 15;
+    --info: 48 82 126;
+  }
+  body { @apply bg-canvas font-sans text-sm leading-normal text-ink antialiased tabular-nums; }
+  :focus-visible { outline:2px solid rgb(var(--accent)); outline-offset:2px; box-shadow:0 0 0 1px rgb(var(--sidebar)); }
+  input, select, textarea { @apply min-h-9 max-w-full rounded-md border border-line bg-paper px-3 py-1.5 text-sm; }
+  input[type="checkbox"], input[type="radio"] { @apply min-h-0 size-4 shrink-0 accent-sidebar; }
+  textarea { @apply leading-normal; }
+  label { @apply grid min-w-0 gap-1.5 text-sm font-medium; }
+  h1 { @apply text-2xl font-semibold tracking-normal; }
+  h2 { @apply text-base font-semibold tracking-normal; }
+  th { @apply sticky top-0 z-[1] bg-canvas text-left text-xs font-medium text-muted; }
+  td, th { @apply border-b border-line px-3 py-2.5; }
+  tbody tr { height: 44px; }
+  svg.lucide { stroke-width:1.5; }
 }
 @layer components {
-  .surface { @apply rounded-lg border border-line bg-paper shadow-sm; }
-  .button { @apply inline-flex min-h-10 items-center justify-center gap-2 rounded-md border border-line bg-paper px-3 text-sm font-semibold hover:bg-canvas disabled:opacity-50; }
-  .primary { @apply border-accent bg-accent text-sidebar hover:bg-accent/80; }
-  .chip { @apply inline-flex items-center whitespace-nowrap rounded-md bg-canvas px-2 py-1 text-xs font-medium; }
-  .icon-button { @apply inline-flex h-10 w-10 items-center justify-center rounded-md hover:bg-canvas; }
+  .surface { @apply min-w-0 rounded-lg border border-line bg-paper; }
+  .button { @apply inline-flex min-h-9 items-center justify-center gap-2 rounded-md border border-line bg-paper px-3 text-sm font-medium hover:bg-canvas disabled:opacity-50; }
+  .primary { @apply border-accent bg-accent text-sidebar hover:bg-accent/90; }
+  .button-ghost { @apply border-transparent bg-transparent hover:bg-soft; }
+  .button-danger { @apply border-overdue bg-overdue text-paper hover:bg-overdue/90; }
+  .chip { @apply inline-flex items-center whitespace-nowrap rounded-md bg-soft px-1.5 py-0.5 text-xs font-medium; }
+  .icon-button { @apply inline-flex size-9 items-center justify-center rounded-md hover:bg-soft; }
+  .status-dot { @apply inline-flex items-center gap-1.5 whitespace-nowrap text-xs font-medium; }
+  .status-dot::before { content:""; @apply size-1.5 shrink-0 rounded-full bg-current; }
+  .figure-band { @apply grid grid-cols-2 divide-x divide-line border-y border-line bg-paper sm:grid-cols-4; }
+  .figure-band > :nth-child(3) { @apply max-sm:border-l-0; }
+  .dashboard-section { @apply min-w-0 border-t border-line pt-4; }
+  .form-footer { @apply sticky bottom-0 z-10 flex flex-wrap items-center justify-end gap-2 border-t border-line bg-paper py-3; }
+  .row-link { position:relative; }
+  .row-link a::after { content:""; position:absolute; inset:0; }
+  .panel-motion { animation: panel-open 140ms ease-out; }
+  .palette-motion { animation: palette-open 140ms ease-out; }
+}
+@layer utilities {
+  .font-bold, .font-extrabold { font-weight:600; }
+  .rounded-lg, .rounded-xl { border-radius:10px; }
+  .shadow-sm { box-shadow:none; }
+}
+@keyframes panel-open { from { opacity:0; } to { opacity:1; } }
+@keyframes palette-open { from { scale:.985; opacity:0; } to { scale:1; opacity:1; } }
+@media (prefers-reduced-motion:reduce) {
+ *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
 }

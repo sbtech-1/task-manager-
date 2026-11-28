@@ -1,2 +1,15 @@
-import type { Config } from 'tailwindcss';
-export default {content:['./src/**/*.{ts,tsx}'],theme:{extend:{colors:{sidebar:'#1F2430',accent:'#F26A21',canvas:'#F6F7F9',overdue:'#D93025',success:'#18794E',ink:'#212633',muted:'#626B7C',line:'#E3E6EC',paper:'#FFFFFF',soft:'#FFF1E8',nav:'#BCC3D1',selected:'#3B302F'},fontFamily:{sans:['Inter Variable','Inter','sans-serif']}}},plugins:[]} satisfies Config;
+import type { Config } from "tailwindcss";
+const colors = Object.fromEntries(
+  ["sidebar","accent","canvas","paper","ink","secondary","muted","line","soft","nav","selected","success","overdue","warning","info"].map(color => [color, `rgb(var(--${color}) / <alpha-value>)`]),
+);
+export default {
+  content: ["./src/**/*.{ts,tsx}"],
+  theme: {
+    extend: {
+      colors,
+      borderRadius: { sm:"6px", DEFAULT:"6px", md:"6px", lg:"10px", xl:"10px" },
+      fontFamily: { sans: ["Inter Variable", "Inter", "sans-serif"] },
+    },
+  },
+  plugins: [],
+} satisfies Config;
