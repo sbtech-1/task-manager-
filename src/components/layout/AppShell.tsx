@@ -1,17 +1,28 @@
 'use client';
-import {useEffect,useState,type ReactNode} from 'react';
-import {Sidebar} from './Sidebar';
+import {useState,type ReactNode} from 'react';
+import {usePathname} from 'next/navigation';
+import {sectionFor} from '@/lib/sections';
+import {useTabsStore} from '@/lib/useTabsStore';
+import {SectionRail} from './SectionRail';
+import {SectionSidebar} from './SectionSidebar';
+import {WorkspaceTabs} from './WorkspaceTabs';
 import {Topbar} from './Topbar';
 import {UserMenu} from './UserMenu';
 import {NotificationBell} from './NotificationBell';
-import {CreateTaskButton} from '@/components/tasks/CreateTaskButton';
 import {WorkspaceSearch} from './WorkspaceSearch';
 import {WorkspaceProvider,useWorkspace} from '@/lib/workspace';
 function Shell({children}:{children:ReactNode}){
+ const path=usePathname();
+ const section=sectionFor(path);
  const [open,setOpen]=useState(false);
- const [desktop,setDesktop]=useState(false);
  const {role,error}=useWorkspace();
- useEffect(()=>{const query=matchMedia('(min-width: 768px)');const sync=()=>setDesktop(query.matches);sync();query.addEventListener('change',sync);return ()=>query.removeEventListener('change',sync);},[]);
- return <div className="min-h-screen md:grid md:grid-cols-[15rem_minmax(0,1fr)]" onKeyDown={event=>{if(event.key==='Escape')setOpen(false);}}><Sidebar isAdmin={role==='Admin'} open={open||desktop} onClose={()=>setOpen(false)}/><div className="min-w-0"><Topbar open={open} toggle={()=>setOpen(!open)} search={<WorkspaceSearch/>} actions={<CreateTaskButton compact/>} notifications={<NotificationBell/>} user={<UserMenu/>}/><main className="mx-auto max-w-[1500px] p-4 md:p-8">{error&&<p className="mb-4 rounded-md bg-overdue/10 p-3 text-sm text-overdue" role="alert">{error}</p>}{children}</main></div></div>;
+ const activeId=useTabsStore(state=>state.activeId);
+ const close=()=>setOpen(false);
+ return <div className="min-h-screen md:grid md:grid-cols-[18.5rem_minmax(0,1fr)]" onKeyDown={event=>{if(event.key==='Escape')close();}}>
+ {open&&<button type="button" aria-label="Close navigation" className="fixed inset-0 z-40 bg-sidebar/50 md:hidden" onClick={close}/>}
+ <div id="workspace-navigation" className={'fixed inset-y-0 left-0 z-40 h-dvh shadow-lg md:sticky md:top-0 md:z-10 md:flex md:shadow-none '+(open?'flex':'hidden')}><SectionRail current={section} isAdmin={role==='Admin'} onNavigate={close}/><SectionSidebar section={section} path={path} onClose={close}/></div>
+ <div className="min-w-0"><div className="sticky top-0 z-20"><Topbar open={open} toggle={()=>setOpen(!open)} search={<WorkspaceSearch/>} notifications={<NotificationBell/>} user={<UserMenu/>}/><WorkspaceTabs/></div>
+ <main className="mx-auto max-w-[1550px] p-4 md:p-7 xl:p-9"><div id="workspace-panel" role="tabpanel" aria-labelledby={activeId?'workspace-tab-'+activeId:undefined} tabIndex={0}>{error&&<p className="mb-4 rounded-md bg-overdue/10 p-3 text-sm text-overdue" role="alert">{error}</p>}{children}</div></main></div>
+ </div>;
 }
 export function AppShell({children}:{children:ReactNode}){return <WorkspaceProvider><Shell>{children}</Shell></WorkspaceProvider>;}

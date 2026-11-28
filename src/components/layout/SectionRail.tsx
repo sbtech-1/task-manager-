@@ -1,0 +1,11 @@
+import {Layers3} from 'lucide-react';
+import {sections,type Section} from '@/lib/sections';
+import {WorkspaceLink} from './WorkspaceLink';
+export function SectionRail({current,isAdmin,onNavigate}:{current:Section;isAdmin:boolean;onNavigate:(id:Section)=>void}){
+ return <aside className="h-full w-[5.5rem] shrink-0 overflow-auto bg-sidebar px-1.5 py-4 text-nav"><div className="mx-auto mb-5 grid size-10 place-items-center rounded-lg bg-accent text-sidebar" aria-label="Sellers Buddy"><Layers3 size={22}/></div><nav aria-label="Sections" className="grid gap-1">{sections.filter(item=>item.id!=='users'||isAdmin).map(({id,label,href,icon:Icon})=>{
+ const active=current===id;
+ const style='flex min-h-14 w-full flex-col items-center justify-center gap-1 rounded-lg px-1 py-2 text-center text-[10px] font-semibold leading-tight '+(active?'bg-selected text-accent':'hover:bg-paper/10 hover:text-paper');
+ const content=<><Icon size={22} aria-hidden="true"/><span>{label}</span>{!href&&<span className="text-[9px] font-normal">Coming soon</span>}</>;
+ return href?<WorkspaceLink key={id} href={href} active={active} className={style} onNavigate={()=>onNavigate(id)}>{content}</WorkspaceLink>:<button key={id} disabled className={style+' opacity-60'} title="Coming soon">{content}</button>;
+ })}</nav></aside>;
+}
