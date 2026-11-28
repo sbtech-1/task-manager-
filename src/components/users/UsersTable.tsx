@@ -22,7 +22,7 @@ export function UsersTable({ users }: { users: User[] }) {
     )
     .sort((a, b) => a.name.localeCompare(b.name));
   return (
-    <section className="surface">
+    <section className="min-w-0 border-y border-line bg-paper">
       <div className="border-b border-line p-4">
         <label className="max-w-sm">
           Search users
@@ -43,7 +43,7 @@ export function UsersTable({ users }: { users: User[] }) {
               <tr>
                 {["Name", "Role", "Status", "Presence", "Last activity"].map(
                   (label) => (
-                    <th key={label} scope="col" className="whitespace-nowrap">
+                    <th key={label} scope="col" className={"whitespace-nowrap "+(label==="Last activity"?"text-right":"")}>
                       {label}
                     </th>
                   ),
@@ -87,10 +87,10 @@ export function UsersTable({ users }: { users: User[] }) {
                           className="size-1.5 rounded-full bg-current"
                           aria-hidden="true"
                         />
-                        {active ? "ACTIVE" : "OFFLINE"}
+                        {active ? "Active" : "Offline"}
                       </span>
                     </td>
-                    <td className="whitespace-nowrap text-muted">
+                    <td className="whitespace-nowrap text-right text-muted">
                       {user.lastActivity
                         ? displayDate(user.lastActivity, "MMM d · h:mm a")
                         : "—"}

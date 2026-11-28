@@ -1,2 +1,10 @@
-import type {Role} from '@/types';
-export function RoleBadge({role}:{role:Role}){return <span className={`chip ${role==='Admin'?'bg-soft text-sidebar':role==='Manager'?'bg-sidebar/10 text-sidebar':'text-muted'}`}>{role}</span>;}
+import type { Role } from "@/types";
+export function RoleBadge({ role }: { role: Role }) {
+  return (
+    <span
+      className={`text-xs font-medium ${role === "Admin" ? "text-secondary" : role === "Manager" ? "text-secondary" : "text-muted"}`}
+    >
+      {role}
+    </span>
+  );
+}

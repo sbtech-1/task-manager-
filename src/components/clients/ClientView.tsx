@@ -23,11 +23,11 @@ function Preview({ id }: { id: string }) {
       <header className="bg-sidebar px-5 py-4 print:hidden">
         <Brand />
       </header>
-      <main className="mx-auto grid max-w-4xl gap-4 p-5">
+      <main className="mx-auto grid max-w-3xl gap-6 p-5 sm:p-8">
         <p className="rounded-md bg-soft p-3 text-sm font-semibold">
           Preview. Client login is not part of this phase.
         </p>
-        <section className="surface space-y-3 p-5">
+        <section className="dashboard-section space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h1>{client.name}</h1>
             <Button className="print:hidden" onClick={() => window.print()}>
@@ -37,11 +37,11 @@ function Preview({ id }: { id: string }) {
           <h2>Overall onboarding progress</h2>
           <OnboardingProgress client={client} />
         </section>
-        <section className="surface space-y-3 p-5">
+        <section className="dashboard-section space-y-3">
           <h2>Marketplace status</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {markets.map((market) => (
-              <div key={market} className="rounded-md border border-line p-3">
+              <div key={market} className="border-b border-line py-3">
                 <p className="font-semibold">{market}</p>
                 <p className="text-sm text-muted">
                   {marketplaceStatus(client, market)}
@@ -50,7 +50,7 @@ function Preview({ id }: { id: string }) {
             ))}
           </div>
         </section>
-        <section className="surface space-y-3 p-5">
+        <section className="dashboard-section space-y-3">
           <h2>Documents still needed</h2>
           {pending.length ? (
             <ul className="list-disc pl-5 text-sm">
@@ -64,7 +64,7 @@ function Preview({ id }: { id: string }) {
             <p className="text-sm text-muted">All documents received.</p>
           )}
         </section>
-        <section className="surface space-y-3 p-5">
+        <section className="dashboard-section space-y-3">
           <h2>Next steps</h2>
           <p className="text-sm">
             {pending.length

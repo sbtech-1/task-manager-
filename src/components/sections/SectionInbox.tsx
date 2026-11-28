@@ -26,10 +26,10 @@ export function SectionInbox({ section }: { section: OperatingSection }) {
           disabled={!unread.length || pending}
           onClick={() => mark(unread.map((item) => item.id))}
         >
-          <CheckCheck size={21} /> Mark all read
+          <CheckCheck size={16} /> Mark all read
         </Button>
       </PageHeader>
-      <section className="surface">
+      <section className="min-w-0 border-y border-line bg-paper">
         <div className="flex items-center justify-between gap-2 border-b border-line p-4">
           <h2>Notifications</h2>
           <span className="chip">{unread.length} unread</span>
@@ -44,13 +44,13 @@ export function SectionInbox({ section }: { section: OperatingSection }) {
                 }
                 key={item.id}
               >
-                <span className="rounded-lg bg-soft p-2 text-sidebar">
-                  <Bell size={21} />
+                <span className="text-muted">
+                  <Bell size={16} />
                 </span>
                 <div className="min-w-32 flex-1">
                   <p className="text-xs text-muted">
                     {item.title}
-                    {!item.read ? " · Unread" : ""}
+                    {!item.read ? ", unread" : ""}
                   </p>
                   <WorkspaceLink
                     className="inline-flex items-center gap-1 text-sm font-semibold hover:underline"
