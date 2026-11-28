@@ -1,6 +1,6 @@
 import { bundleEndDate } from "@/lib/onboarding";
 import { displayDate } from "@/lib/dates";
-import { MarketplaceChips } from "./MarketplaceChips";
+import { IntakeSummary } from "./IntakeSummary";
 import type { ClientFormValues } from "./clientFormSchema";
 export function ServiceRun({ start, end }: { start: string; end: string }) {
   return (
@@ -26,7 +26,9 @@ export function ClientReview({
           {displayDate(values.onboardingDate, "MMM d, yyyy")}
         </p>
       </div>
-      <MarketplaceChips items={values.marketplaces} />
+      <IntakeSummary
+        intake={{ ...values, growOn: values.marketplaces, notes: "" }}
+      />
       {values.services.length > 0 && values.startDate && (
         <>
           <ul className="list-disc space-y-1 pl-5 text-sm">

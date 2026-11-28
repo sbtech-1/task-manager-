@@ -16,6 +16,7 @@ import { ClientStatusBadge } from "./ClientStatusBadge";
 import { ServiceRun } from "./ClientReview";
 import { ClientWorkChecklist } from "./ClientWorkChecklist";
 import { ClientTasks } from "./ClientTasks";
+import { IntakeSummary } from "./IntakeSummary";
 export function ClientDetailPage({ id }: { id: string }) {
   const { data } = useWorkspace();
   const client = data.clients.find((item) => item.id === id);
@@ -117,6 +118,12 @@ export function ClientDetailPage({ id }: { id: string }) {
           )}
         </section>
       </div>
+      {client.intake && (
+        <section className="surface mb-5 space-y-4 p-5">
+          <h2>Onboarding details</h2>
+          <IntakeSummary intake={client.intake} />
+        </section>
+      )}
       <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
         <ClientTasks client={client} />
         <ClientWorkChecklist client={client} />

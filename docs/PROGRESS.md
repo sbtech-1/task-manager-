@@ -7,7 +7,7 @@ Run `npm ci` and `npm run dev`, then open http://localhost:3000. The demo opens 
 | URL                   | What to show                                                                        |
 | --------------------- | ----------------------------------------------------------------------------------- |
 | `/home`               | Workspace overview and section navigation                                           |
-| `/service/onboarding` | Search and filter the shared client directory                                       |
+| `/service/onboarding` | Search and filter the shared client directory or start onboarding                                       |
 | `/service/dashboard`  | Recent onboarding, service workload and overdue work                                |
 | `/service/inbox`      | Client creation, reminders, mentions and service task notifications                 |
 | `/service/my-tasks`   | Existing task views filtered to Service                                             |
@@ -21,7 +21,7 @@ Run `npm ci` and `npm run dev`, then open http://localhost:3000. The demo opens 
 ## Demo flow
 
 1. In Billing & Activation, open Clients and choose **Add New Client**.
-2. Enter the client and account manager, select marketplaces, then set any bundle and reminder. Check the service end date in Review before saving.
+2. Enter the brand and primary contact, choose current and target marketplaces, configure services, and mark document readiness. Confirm the details in Review before saving.
 3. Switch to Service and open Client Onboarding. The new client appears first when the directory is unfiltered.
 4. Open a client to check off marketplace work and add a task through the existing TaskForm. The shared DueDate component highlights overdue work.
 5. Use the sidebar's external-arrow icon, Ctrl+click or middle-click to open another workspace tab. Use arrow keys to change tabs and Delete to close the focused tab.

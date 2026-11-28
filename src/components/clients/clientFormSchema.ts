@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isValid, parseISO } from "date-fns";
+import { categories, salesBands } from "@/lib/clientIntake";
 import {
   marketplaces,
   bundleServices,
@@ -11,6 +12,36 @@ const validDate = (value: string) =>
 export const clientFormSchema = z
   .object({
     name: z.string().trim().min(2, "Enter the client name.").max(120),
+    contactName: z.string().trim().min(2, "Enter the contact name.").max(120),
+    mobile: z
+      .string()
+      .trim()
+      .refine(
+        (value) => /^(?:\+?91)?[6-9]\d{9}$/.test(value.replace(/[\s-]/g, "")),
+        "Enter a valid Indian mobile number.",
+      ),
+    email: z.string().trim().email("Enter a valid email.").max(254),
+    city: z.string().trim().max(100),
+    category: z.union([z.literal(""), z.enum(categories)]),
+    gst: z
+      .string()
+      .trim()
+      .toUpperCase()
+      .refine(
+        (value) => !value || /^[A-Z0-9]{15}$/.test(value),
+        "Enter a 15-character GST number.",
+      ),
+    sellsOn: z.array(z.enum(marketplaces)),
+    monthlySales: z.union([z.literal(""), z.enum(salesBands)]),
+    productCount: z
+      .string()
+      .trim()
+      .regex(/^\d{0,9}$/, "Enter a whole number."),
+    documentsReady: z.array(z.enum(["gst", "pan", "bank", "brand", "catalog"])),
+    notes: z.string().trim().max(1000),
+    confirmed: z
+      .boolean()
+      .refine(Boolean, "Confirm the details before saving."),
     accountManagerId: z.string().min(1, "Select an account manager."),
     onboardingDate: z.string().refine(validDate, "Enter an onboarding date."),
     marketplaces: z
@@ -24,7 +55,9 @@ export const clientFormSchema = z
       ),
     reminderNote: z.string().trim().max(500),
     repeat: z.enum(repeatOptions),
-    services: z.array(z.enum(bundleServices)),
+    services: z
+      .array(z.enum(bundleServices))
+      .min(1, "Select at least one service."),
     startDate: z
       .string()
       .refine(
@@ -59,13 +92,26 @@ export const clientFormSchema = z
 export type ClientFormValues = z.infer<typeof clientFormSchema>;
 export const clientFormSteps = [
   {
-    title: "Client details",
-    fields: ["name", "accountManagerId", "onboardingDate"],
-  },
-  { title: "Marketplaces", fields: ["marketplaces"] },
-  {
-    title: "Bundle & reminder",
+    title: "Your brand",
     fields: [
+      "name",
+      "contactName",
+      "mobile",
+      "email",
+      "city",
+      "category",
+      "gst",
+      "accountManagerId",
+      "onboardingDate",
+    ],
+  },
+  {
+    title: "Marketplaces & services",
+    fields: [
+      "sellsOn",
+      "marketplaces",
+      "monthlySales",
+      "productCount",
       "services",
       "startDate",
       "validity",
@@ -74,5 +120,6 @@ export const clientFormSteps = [
       "repeat",
     ],
   },
-  { title: "Review", fields: [] },
+  { title: "Documents", fields: ["documentsReady"] },
+  { title: "Review & submit", fields: ["notes", "confirmed"] },
 ] satisfies { title: string; fields: (keyof ClientFormValues)[] }[];

@@ -21,6 +21,7 @@ export type BundleService =
 export type ClientStatus =
   (typeof import("@/lib/onboarding").clientStatuses)[number];
 export interface Client {
+  intake?: import("@/lib/clientIntake").ClientIntake;
   id: string;
   name: string;
   accountManagerId: string;

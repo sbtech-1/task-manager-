@@ -4,7 +4,11 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { ClientForm } from "./ClientForm";
-export function AddNewClientModal() {
+export function AddNewClientModal({
+  label = "Add New Client",
+}: {
+  label?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
   return (
@@ -16,9 +20,9 @@ export function AddNewClientModal() {
           setSaved(false);
         }}
       >
-        <Plus size={22} /> Add New Client
+        <Plus size={22} /> {label}
       </Button>
-      <Dialog title="Add New Client" open={open} onOpenChange={setOpen} panel>
+      <Dialog title={label} open={open} onOpenChange={setOpen} panel>
         <ClientForm
           onClose={() => setOpen(false)}
           onSaved={() => {

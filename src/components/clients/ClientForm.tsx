@@ -13,6 +13,11 @@ import {
   validityOptions,
 } from "@/lib/onboarding";
 import { ChoiceChips } from "./ChoiceChips";
+import {
+  BrandContactFields,
+  BusinessVolumeFields,
+  DocumentReadiness,
+} from "./IntakeFields";
 import { ClientReview, ServiceRun } from "./ClientReview";
 import {
   clientFormSchema,
@@ -21,10 +26,10 @@ import {
 } from "./clientFormSchema";
 const months = { "1": 1, "3": 3, "6": 6, "12": 12 } as const;
 const descriptions = [
-  "Set the client name, owner, and onboarding date.",
-  "Choose the marketplaces this client will use.",
-  "Set the services, coverage period, and follow-up reminder.",
-  "Check the client record before saving.",
+  "Capture the brand, primary contact, and Sellers Buddy account owner.",
+  "Record current channels, growth plans, and the service bundle.",
+  "Mark each document as ready or to be shared later.",
+  "Review the onboarding record and confirm the details.",
 ];
 export function ClientForm({
   onClose,
@@ -55,6 +60,18 @@ export function ClientForm({
       services: [],
       startDate: "",
       validity: "3",
+      contactName: "",
+      mobile: "",
+      email: "",
+      city: "",
+      category: "",
+      gst: "",
+      sellsOn: [],
+      monthlySales: "",
+      productCount: "",
+      documentsReady: [],
+      notes: "",
+      confirmed: false,
     },
   });
   const values = watch();
@@ -72,7 +89,24 @@ export function ClientForm({
         api.createClient({
           name: values.name,
           accountManagerId: values.accountManagerId,
-          marketplaces: values.marketplaces,
+          marketplaces: [
+            ...new Set([...values.sellsOn, ...values.marketplaces]),
+          ],
+          intake: {
+            contactName: values.contactName,
+            mobile: values.mobile,
+            email: values.email,
+            city: values.city,
+            category: values.category,
+            gst: values.gst,
+            sellsOn: values.sellsOn,
+            growOn: values.marketplaces,
+            monthlySales: values.monthlySales,
+            productCount: values.productCount,
+            documentsReady: values.documentsReady,
+            notes: values.notes,
+            confirmedAt: new Date().toISOString(),
+          },
           onboardingDate: values.onboardingDate,
           reminder: values.reminderDate
             ? {
@@ -131,7 +165,7 @@ export function ClientForm({
       {step === 0 && (
         <div className="grid gap-4">
           <label>
-            Client Name *
+            Brand or business name *
             <input
               maxLength={120}
               {...register("name")}
@@ -140,6 +174,7 @@ export function ClientForm({
             />
             {errorFor("name")}
           </label>
+          <BrandContactFields register={register} errors={errors} />
           <label>
             Account Manager *
             <select
@@ -169,28 +204,39 @@ export function ClientForm({
         </div>
       )}
       {step === 1 && (
-        <Controller
-          control={control}
-          name="marketplaces"
-          render={({ field }) => (
-            <ChoiceChips
-              label="Marketplace Selection *"
-              options={marketplaces}
-              value={field.value}
-              onChange={field.onChange}
-              error={errors.marketplaces?.message}
-            />
-          )}
-        />
-      )}
-      {step === 2 && (
         <div className="grid gap-5">
+          <Controller
+            control={control}
+            name="sellsOn"
+            render={({ field }) => (
+              <ChoiceChips
+                label="Sells on today"
+                options={marketplaces}
+                value={field.value}
+                onChange={field.onChange}
+              />
+            )}
+          />
+          <Controller
+            control={control}
+            name="marketplaces"
+            render={({ field }) => (
+              <ChoiceChips
+                label="Wants to grow on *"
+                options={marketplaces}
+                value={field.value}
+                onChange={field.onChange}
+                error={errors.marketplaces?.message}
+              />
+            )}
+          />
+          <BusinessVolumeFields register={register} errors={errors} />
           <Controller
             control={control}
             name="services"
             render={({ field }) => (
               <ChoiceChips
-                label="Bundle services"
+                label="Bundle services *"
                 options={bundleServices}
                 value={field.value}
                 onChange={field.onChange}
@@ -250,13 +296,40 @@ export function ClientForm({
           </fieldset>
         </div>
       )}
-      {last && (
-        <ClientReview
-          values={values}
-          manager={
-            managers.find((user) => user.id === values.accountManagerId)?.name
-          }
+      {step === 2 && (
+        <Controller
+          control={control}
+          name="documentsReady"
+          render={({ field }) => (
+            <DocumentReadiness value={field.value} onChange={field.onChange} />
+          )}
         />
+      )}
+      {last && (
+        <>
+          <ClientReview
+            values={values}
+            manager={
+              managers.find((user) => user.id === values.accountManagerId)?.name
+            }
+          />
+          <label>
+            Anything else we should know?
+            <textarea rows={3} maxLength={1000} {...register("notes")} />
+            {errorFor("notes")}
+          </label>
+          <label className="flex items-start gap-2">
+            <input
+              type="checkbox"
+              className="mt-1"
+              required
+              aria-invalid={!!errors.confirmed}
+              {...register("confirmed")}
+            />
+            I confirm these details are correct.
+          </label>
+          {errorFor("confirmed")}
+        </>
       )}
       {last && error && (
         <p role="alert" className="text-sm text-overdue">
