@@ -55,7 +55,7 @@ export function CommandPalette() {
   return (
     <>
       <button
-        className="icon-button shrink-0 print:hidden"
+        className="icon-button shrink-0 md:w-auto md:px-1.5 print:hidden"
         aria-label="Open command palette"
         title="Command palette (Ctrl+K)"
         onClick={() => {
@@ -63,7 +63,7 @@ export function CommandPalette() {
           setOpen(true);
         }}
       >
-        <Search size={21} />
+        <Search size={16} className="md:hidden"/><kbd className="hidden rounded border border-line px-1.5 py-0.5 font-sans text-xs text-muted md:inline">Ctrl+K</kbd>
       </button>
       <Dialog
         title="Go to client, task, or page"
@@ -79,24 +79,48 @@ export function CommandPalette() {
             onChange={(event) => setQuery(event.target.value)}
           />
         </label>
-        <ul className="mt-3 max-h-80 overflow-auto">
-          {results.map((item) => (
-            <li key={item.href}>
-              <WorkspaceLink
-                href={item.href}
-                label={item.type === "Client" ? item.title : undefined}
-                onNavigate={() => setOpen(false)}
-                className="flex justify-between gap-2 rounded p-2 text-sm hover:bg-canvas"
+        <div className="palette-motion mt-3 max-h-80 overflow-auto">
+          {["Page", "Client", "Task"].map((type) => {
+            const items = results.filter((item) => item.type === type);
+            return items.length ? (
+              <section
+                key={type}
+                aria-label={type + " results"}
+                className="border-b border-line py-2 last:border-0"
               >
-                <span>{item.title}</span>
-                <span className="text-xs text-muted">{item.type}</span>
-              </WorkspaceLink>
-            </li>
-          ))}
-        </ul>
-        {!results.length && (
-          <p className="mt-2 text-sm text-muted">No results</p>
-        )}
+                <h3 className="px-2 text-xs font-medium text-muted">
+                  {type === "Page"
+                    ? "Pages"
+                    : type === "Client"
+                      ? "Clients"
+                      : "Tasks"}
+                </h3>
+                <ul>
+                  {items.map((item) => (
+                    <li key={item.href}>
+                      <WorkspaceLink
+                        href={item.href}
+                        label={item.type === "Client" ? item.title : undefined}
+                        onNavigate={() => setOpen(false)}
+                        className="flex justify-between gap-2 rounded p-2 text-sm hover:bg-canvas"
+                      >
+                        <span>{item.title}</span>
+                      </WorkspaceLink>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null;
+          })}
+          {!results.length && (
+            <p className="mt-2 text-sm text-muted">
+              No results. Try a client, task or page name.
+            </p>
+          )}
+        </div>
+        <p className="mt-3 border-t border-line pt-2 text-xs text-muted">
+          Tab to move, Enter to open, Esc to close
+        </p>
       </Dialog>
     </>
   );

@@ -38,14 +38,14 @@ export function WorkspaceSearch() {
         <input
           type="search"
           aria-label="Search clients and tasks"
-          placeholder="Search clients and tasks"
+          placeholder="Search workspace"
           value={value}
           onChange={(event) => setValue(event.target.value)}
           className="min-w-0 flex-1 border-transparent bg-canvas"
         />
       </label>
       {term && (
-        <ul className="surface absolute inset-x-0 top-full z-30 mt-2 min-w-48 p-2 text-sm">
+        <ul className="surface absolute shadow-lg inset-x-0 top-full z-30 mt-2 min-w-48 p-2 text-sm">
           {results.length ? (
             results.map((item) => (
               <li key={item.href}>
