@@ -18,10 +18,7 @@ export function MarketplaceProgressGrid({ client }: { client: Client }) {
       {targets.length ? (
         <ul className="mt-2 divide-y divide-line">
           {targets.map((marketplace) => (
-            <li
-              key={marketplace}
-              className="min-w-0 py-3"
-            >
+            <li key={marketplace} className="min-w-0 py-3">
               <div>
                 <p className="text-sm font-semibold">{marketplace}</p>
                 <p className="mt-1 text-xs text-muted">

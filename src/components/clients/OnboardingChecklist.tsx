@@ -18,9 +18,7 @@ export function OnboardingChecklist({ client }: { client: Client }) {
   return (
     <section className="dashboard-section">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2">
-          Work to do
-        </h2>
+        <h2 className="flex items-center gap-2">Work to do</h2>
         <span className="chip">
           {count} of {tasks.length} complete
         </span>
@@ -38,11 +36,7 @@ export function OnboardingChecklist({ client }: { client: Client }) {
                   (b.onboardingStep?.order ?? 0),
               );
             return (
-              <details
-                key={marketplace}
-                open
-                className="border-b border-line"
-              >
+              <details key={marketplace} open className="border-b border-line">
                 <summary className="cursor-pointer py-3 text-sm font-semibold">
                   {marketplace}{" "}
                   <span className="ml-1 text-xs font-normal text-muted">

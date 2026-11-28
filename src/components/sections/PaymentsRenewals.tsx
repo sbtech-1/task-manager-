@@ -152,7 +152,7 @@ export function PaymentsRenewals() {
                       <td>{row.company}</td>
                       <td>{row.marketplace}</td>
                       <td>{row.brand}</td>
-                      <td className="whitespace-nowrap">
+                      <td className="whitespace-nowrap text-right">
                         {displayDate(row.due, "MMM d, yyyy")}
                       </td>
                       <td className="text-right">{money.format(row.amount)}</td>

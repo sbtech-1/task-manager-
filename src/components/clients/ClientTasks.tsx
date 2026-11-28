@@ -16,8 +16,8 @@ export function ClientTasks({ client }: { client: Client }) {
   const { data } = useWorkspace();
   const tasks = data.tasks.filter((task) => client.tasks.includes(task.id));
   return (
-    <section className="surface">
-      <div className="flex items-center justify-between gap-2 border-b border-line p-4">
+    <section className="min-w-0 border-y border-line bg-paper">
+      <div className="flex items-center justify-between gap-2 border-b border-line py-3 px-3">
         <h2>Tasks</h2>
         <Button onClick={() => setOpen(true)}>
           <Plus size={21} /> Add task
@@ -33,7 +33,7 @@ export function ClientTasks({ client }: { client: Client }) {
             <thead>
               <tr>
                 {["Task", "Assignee", "Due", "Status"].map((item) => (
-                  <th key={item} scope="col">
+                  <th key={item} scope="col" className={item==="Due"?"text-right":undefined}>
                     {item}
                   </th>
                 ))}
@@ -53,7 +53,7 @@ export function ClientTasks({ client }: { client: Client }) {
                   <td>
                     <AvatarGroup ids={task.assigneeIds} users={data.users} />
                   </td>
-                  <td className="whitespace-nowrap">
+                  <td className="whitespace-nowrap text-right">
                     <DueDate task={task} />
                   </td>
                   <td>

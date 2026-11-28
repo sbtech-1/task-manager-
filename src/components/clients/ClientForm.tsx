@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/Button";
@@ -52,6 +52,11 @@ export function ClientForm({
   });
   const [step, setStep] = useState(Math.min(3, Math.max(0, draft?.step ?? 0)));
   const [draftMessage, setDraftMessage] = useState("");
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    const dialog = stepHeading.current?.closest('[role="dialog"]');
+    if (dialog instanceof HTMLElement) dialog.scrollTop = 0;
+  }, [step]);
   const {
     register,
     control,
@@ -174,7 +179,7 @@ export function ClientForm({
       }}
     >
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold" aria-live="polite">
+        <h3 ref={stepHeading} className="text-sm font-semibold" aria-live="polite">
           Step {step + 1} of {clientFormSteps.length}:{" "}
           {clientFormSteps[step].title}
         </h3>

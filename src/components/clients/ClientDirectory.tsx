@@ -55,7 +55,7 @@ export function ClientDirectory({
         {children}
       </PageHeader>
       <section className="min-w-0 border-y border-line bg-paper">
-        <div className="flex items-center justify-between gap-3 border-b border-line p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-3">
           <h2>Client directory</h2>
           <span className="chip" aria-live="polite">
             {clients.length} {clients.length === 1 ? "client" : "clients"}
@@ -118,7 +118,18 @@ export function ClientDirectory({
                     "Progress",
                     "Open tasks",
                   ].map((label) => (
-                    <th className={"whitespace-nowrap "+(["Open tasks","Onboarding date","Progress"].includes(label)?"text-right":"")} scope="col" key={label}>
+                    <th
+                      className={
+                        "whitespace-nowrap " +
+                        (["Open tasks", "Onboarding date", "Progress"].includes(
+                          label,
+                        )
+                          ? "text-right"
+                          : "")
+                      }
+                      scope="col"
+                      key={label}
+                    >
                       {label}
                     </th>
                   ))}
@@ -144,7 +155,16 @@ export function ClientDirectory({
                         </WorkspaceLink>
                       </td>
                       <td className="min-w-40">
-                        <span className="text-xs text-muted" title={client.marketplaces.join(", ")}>{client.marketplaces.length === 1 ? client.marketplaces[0] : client.marketplaces[0] + " +" + (client.marketplaces.length - 1)}</span>
+                        <span
+                          className="text-xs text-muted"
+                          title={client.marketplaces.join(", ")}
+                        >
+                          {client.marketplaces.length === 1
+                            ? client.marketplaces[0]
+                            : client.marketplaces[0] +
+                              " +" +
+                              (client.marketplaces.length - 1)}
+                        </span>
                       </td>
                       <td className="whitespace-nowrap">
                         <span className="inline-flex items-center gap-2">
@@ -155,7 +175,7 @@ export function ClientDirectory({
                       <td className="whitespace-nowrap text-right text-muted">
                         {displayDate(client.onboardingDate, "MMM d, yyyy")}
                       </td>
-                      <td>
+                      <td className="whitespace-nowrap">
                         <ClientStatusBadge status={client.status} />
                         <ClientSignals
                           client={client}

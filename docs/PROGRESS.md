@@ -45,3 +45,9 @@ Use `npm run lint`, `npm run type-check` and `npm run build` to verify the proje
 3. Open a client to update document status or attach a Drive URL. Use **Copy reminder message** for pending documents.
 4. Choose **Preview client view** to see the client-facing progress and outstanding documents. Use **Print summary** for paper or PDF.
 5. In either onboarding drawer, use **Save as draft** to resume later or **Quick add** to create a minimal client record. Press Ctrl+K to jump to a client, task or workspace page.
+
+## Design polish
+
+The navigation, dashboards, client directory and detail, forms, list screens, client preview and command palette use the updated cool-neutral palette and compact Inter typography. Client detail groups the existing workflow into Overview, Work to do, Activity and Documents.
+
+See the [design audit](design/AUDIT.md), [plan](design/PLAN.md), [critique](design/CRITIQUE.md) and matching screenshots in [before](design/before/) and [after](design/after/).

@@ -29,7 +29,11 @@ export function Topbar({
       >
         <Menu size={22} />
       </button>
-      {breadcrumb && <span className="hidden shrink-0 text-sm font-medium text-secondary md:block">{breadcrumb}</span>}
+      {breadcrumb && (
+        <span className="hidden shrink-0 text-sm font-medium text-secondary md:block">
+          {breadcrumb}
+        </span>
+      )}
       <div className="mx-auto min-w-0 flex-1">
         {search ?? (
           <label className="flex max-w-xs items-center gap-2 text-muted">
