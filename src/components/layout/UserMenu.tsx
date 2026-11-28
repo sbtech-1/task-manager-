@@ -4,6 +4,7 @@ import Link from "next/link";
 import { Avatar } from "@/components/common/Avatar";
 import { roles } from "@/lib/constants";
 import { useWorkspace } from "@/lib/workspace";
+import { clearDemoRole } from "@/lib/demoRole";
 export function UserMenu() {
   const { user, role, setRole } = useWorkspace();
   return (
@@ -30,7 +31,11 @@ export function UserMenu() {
             ))}
           </select>
         </label>
-        <Link href="/login" className="text-sm font-medium">
+        <Link
+          href="/login"
+          onClick={clearDemoRole}
+          className="text-sm font-medium"
+        >
           Sign out
         </Link>
       </div>

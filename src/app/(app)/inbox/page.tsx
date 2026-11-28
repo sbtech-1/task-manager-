@@ -1,2 +1,6 @@
-import {InboxPage} from '@/components/inbox/InboxPage';
-export default function Page(){return <InboxPage/>;}
+import { InboxPage } from "@/components/inbox/InboxPage";
+export const metadata = { title: "Inbox" };
+
+export default function Page() {
+  return <InboxPage />;
+}

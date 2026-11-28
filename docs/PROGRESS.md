@@ -7,6 +7,8 @@ Run `npm ci` and `npm run dev`, then open http://localhost:3000. The demo opens 
 | URL                   | What to show                                                                        |
 | --------------------- | ----------------------------------------------------------------------------------- |
 | `/home`               | Role-aware Today view with attention, upcoming work and team workload                |
+| `/login`              | Branded demo sign-in for Admin, Manager or User                                       |
+| `/forgot-password`    | Simulated password-reset request                                                     |
 | `/service/onboarding` | Search and filter the shared client directory or start onboarding                                       |
 | `/service/dashboard`  | Recent onboarding, service workload and overdue work                                |
 | `/service/inbox`      | Client creation, reminders, mentions and service task notifications                 |
@@ -59,3 +61,7 @@ Open `/clients/c1` to see each target marketplace's ordered tasks, due dates, ow
 ## Today
 
 Open `/home` and switch demo roles to compare the workspace, team and personal views. The attention list surfaces due reminders, overdue tasks, pending documents and inactive clients. Upcoming work uses a seven-day horizon. Admin and Manager have a workload table.
+
+## Demo sign-in
+
+Choose an account on `/login` and use **Sign in** to open Today as that role. **Sign out** in the avatar menu returns to sign-in. The app has branded icons, route-specific titles, a custom 404 and a retry screen.

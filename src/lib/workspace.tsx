@@ -10,6 +10,7 @@ import {
 import { api, type Workspace } from "./api";
 import type { Role, Task, User } from "@/types";
 import { LoadingSkeleton } from "@/components/common/LoadingSkeleton";
+import { demoIds, readDemoRole, saveDemoRole } from "./demoRole";
 const key = ["workspace"];
 const Context = createContext<{
   data: Workspace;
@@ -45,7 +46,7 @@ export function ScopedTasks({
   );
 }
 function WorkspaceQuery({ children }: { children: ReactNode }) {
-  const [role, setRole] = useState<Role>("Admin");
+  const [role, setRole] = useState<Role>(readDemoRole);
   const query = useQuery({
     queryKey: key,
     queryFn: api.read,
@@ -67,14 +68,18 @@ function WorkspaceQuery({ children }: { children: ReactNode }) {
       </div>
     );
   const user =
-    query.data.users.find((user) => user.role === role) ?? query.data.users[0];
+    query.data.users.find((user) => user.id === demoIds[role]) ??
+    query.data.users[0];
   return (
     <Context.Provider
       value={{
         data: query.data,
         user,
         role,
-        setRole,
+        setRole: (value) => {
+          saveDemoRole(value);
+          setRole(value);
+        },
         run: (request, onSaved) =>
           mutation.mutate(request, { onSuccess: onSaved }),
         pending: mutation.isPending,
