@@ -78,7 +78,7 @@ export function ClientDocuments({ client }: { client: Client }) {
   const [feedback, setFeedback] = useState("");
   const pending = pendingDocuments(client);
   return (
-    <section className="surface mb-5 p-5 print:hidden">
+    <section className="dashboard-section mb-5 print:hidden">
       <h2>Documents</h2>
       <div className="my-3">
         <Button

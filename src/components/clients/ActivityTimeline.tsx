@@ -10,7 +10,7 @@ export function ActivityTimeline({ clientId }: { clientId: string }) {
     .sort((a, b) => b.at.localeCompare(a.at));
   return (
     <div className="grid items-start gap-4 xl:grid-cols-[1fr_0.6fr]">
-      <section className="surface p-5">
+      <section className="dashboard-section">
         <h2>Client activity</h2>
         {entries.length ? (
           <ul className="mt-2 divide-y divide-line">
@@ -26,7 +26,7 @@ export function ActivityTimeline({ clientId }: { clientId: string }) {
           <EmptyState title="No activity yet" />
         )}
       </section>
-      <section className="surface space-y-3 p-5">
+      <section className="dashboard-section space-y-3">
         <h2>Notes</h2>
         <NoteComposer clientId={clientId} />
       </section>

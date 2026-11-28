@@ -1,5 +1,4 @@
 "use client";
-import { ClipboardCheck } from "lucide-react";
 import type { Client } from "@/types";
 import { api } from "@/lib/api";
 import { useWorkspace } from "@/lib/workspace";
@@ -17,10 +16,10 @@ export function OnboardingChecklist({ client }: { client: Client }) {
   );
   const count = tasks.filter((task) => task.status === "Complete").length;
   return (
-    <section className="surface p-5">
+    <section className="dashboard-section">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2">
-          <ClipboardCheck size={21} className="text-muted" /> Work to do
+          Work to do
         </h2>
         <span className="chip">
           {count} of {tasks.length} complete
@@ -42,7 +41,7 @@ export function OnboardingChecklist({ client }: { client: Client }) {
               <details
                 key={marketplace}
                 open
-                className="rounded-lg border border-line px-3"
+                className="border-b border-line"
               >
                 <summary className="cursor-pointer py-3 text-sm font-semibold">
                   {marketplace}{" "}

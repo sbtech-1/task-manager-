@@ -1,5 +1,4 @@
 "use client";
-import { Globe2 } from "lucide-react";
 import type { Client } from "@/types";
 import { api } from "@/lib/api";
 import { useWorkspace } from "@/lib/workspace";
@@ -14,16 +13,14 @@ export function MarketplaceProgressGrid({ client }: { client: Client }) {
   const { user, run, pending } = useWorkspace();
   const targets = targetMarketplaces(client);
   return (
-    <section className="surface mb-5 p-5">
-      <h2 className="flex items-center gap-2">
-        <Globe2 size={21} className="text-muted" /> Marketplace progress
-      </h2>
+    <section className="dashboard-section">
+      <h2>Marketplace progress</h2>
       {targets.length ? (
         <ul className="mt-2 divide-y divide-line">
           {targets.map((marketplace) => (
             <li
               key={marketplace}
-              className="grid items-center gap-2 py-3 md:grid-cols-[minmax(0,1fr)_auto]"
+              className="min-w-0 py-3"
             >
               <div>
                 <p className="text-sm font-semibold">{marketplace}</p>

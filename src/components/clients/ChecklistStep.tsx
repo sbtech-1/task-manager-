@@ -14,7 +14,7 @@ export function ChecklistStep({
 }) {
   const done = task.status === "Complete";
   return (
-    <li className="space-y-1 py-2">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-1 py-2">
       <label className="flex items-start gap-2">
         <input
           className="mt-1 accent-accent"
@@ -27,7 +27,7 @@ export function ChecklistStep({
           {task.onboardingStep?.title ?? task.title}
         </span>
       </label>
-      <div className="ml-5 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted">
+      <div className="col-span-2 ml-6 flex flex-wrap gap-x-2 gap-y-1 text-xs text-muted">
         <span>{task.onboardingStep?.owner}</span>
         <DueDate task={task} />
         <BlockedBadge blockers={blockers} />
