@@ -13,11 +13,10 @@ import {
   validityOptions,
 } from "@/lib/onboarding";
 import { ChoiceChips } from "./ChoiceChips";
-import {
-  BrandContactFields,
-  BusinessVolumeFields,
-  DocumentReadiness,
-} from "./IntakeFields";
+import { IntakeDocuments } from "./IntakeDocuments";
+import { businessTypes } from "@/lib/documentStatus";
+import { documents } from "@/lib/clientIntake";
+import { BrandContactFields, BusinessVolumeFields } from "./IntakeFields";
 import { ClientReview, ServiceRun } from "./ClientReview";
 import {
   clientFormSchema,
@@ -28,7 +27,7 @@ const months = { "1": 1, "3": 3, "6": 6, "12": 12 } as const;
 const descriptions = [
   "Capture the brand, primary contact, and Sellers Buddy account owner.",
   "Record current channels, growth plans, and the service bundle.",
-  "Mark each document as ready or to be shared later.",
+  "Record document status and optional Google Drive links.",
   "Review the onboarding record and confirm the details.",
 ];
 export function ClientForm({
@@ -39,7 +38,20 @@ export function ClientForm({
   onSaved: () => void;
 }) {
   const { data, user, run, pending, error } = useWorkspace();
-  const [step, setStep] = useState(0);
+  const [draft] = useState<{
+    step: number;
+    values: Partial<ClientFormValues>;
+  } | null>(() => {
+    try {
+      return JSON.parse(
+        sessionStorage.getItem("sb-client-intake-draft") ?? "null",
+      );
+    } catch {
+      return null;
+    }
+  });
+  const [step, setStep] = useState(Math.min(3, Math.max(0, draft?.step ?? 0)));
+  const [draftMessage, setDraftMessage] = useState("");
   const {
     register,
     control,
@@ -72,6 +84,9 @@ export function ClientForm({
       documentsReady: [],
       notes: "",
       confirmed: false,
+      businessType: "",
+      documentDetails: {},
+      ...draft?.values,
     },
   });
   const values = watch();
@@ -89,11 +104,13 @@ export function ClientForm({
         api.createClient(
           {
             name: values.name,
+            documents: values.documentDetails,
             accountManagerId: values.accountManagerId,
             marketplaces: [
               ...new Set([...values.sellsOn, ...values.marketplaces]),
             ],
             intake: {
+              businessType: values.businessType || undefined,
               contactName: values.contactName,
               mobile: values.mobile,
               email: values.email,
@@ -104,7 +121,13 @@ export function ClientForm({
               growOn: values.marketplaces,
               monthlySales: values.monthlySales,
               productCount: values.productCount,
-              documentsReady: values.documentsReady,
+              documentsReady: documents
+                .filter(
+                  (doc) =>
+                    !!values.documentDetails[doc.id] &&
+                    values.documentDetails[doc.id]?.status !== "Requested",
+                )
+                .map((doc) => doc.id),
               notes: values.notes,
               confirmedAt: new Date().toISOString(),
             },
@@ -130,7 +153,12 @@ export function ClientForm({
           },
           user.id,
         ),
-      onSaved,
+      () => {
+        try {
+          sessionStorage.removeItem("sb-client-intake-draft");
+        } catch {}
+        onSaved();
+      },
     );
   return (
     <form
@@ -178,6 +206,15 @@ export function ClientForm({
             {errorFor("name")}
           </label>
           <BrandContactFields register={register} errors={errors} />
+          <label>
+            Business type
+            <select {...register("businessType")}>
+              <option value="">Select business type</option>
+              {businessTypes.map((type) => (
+                <option key={type}>{type}</option>
+              ))}
+            </select>
+          </label>
           <label>
             Account Manager *
             <select
@@ -302,9 +339,13 @@ export function ClientForm({
       {step === 2 && (
         <Controller
           control={control}
-          name="documentsReady"
+          name="documentDetails"
           render={({ field }) => (
-            <DocumentReadiness value={field.value} onChange={field.onChange} />
+            <IntakeDocuments
+              value={field.value}
+              onChange={field.onChange}
+              businessType={values.businessType || undefined}
+            />
           )}
         />
       )}
@@ -339,7 +380,28 @@ export function ClientForm({
           {error}
         </p>
       )}
-      <div className="flex justify-end gap-2 border-t border-line pt-4">
+      <p role="status" className="text-sm text-muted">
+        {draftMessage}
+      </p>
+      <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-4">
+        <Button
+          onClick={() => {
+            try {
+              sessionStorage.setItem(
+                "sb-client-intake-draft",
+                JSON.stringify({
+                  step,
+                  values: { ...values, confirmed: false },
+                }),
+              );
+              setDraftMessage("Draft saved for this session.");
+            } catch {
+              setDraftMessage("Draft storage is unavailable.");
+            }
+          }}
+        >
+          Save as draft
+        </Button>
         <Button onClick={() => (step ? setStep(step - 1) : onClose())}>
           {step ? "Back" : "Cancel"}
         </Button>

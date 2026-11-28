@@ -1,10 +1,13 @@
 import { documents, type ClientIntake } from "@/lib/clientIntake";
 import { MarketplaceChips } from "./MarketplaceChips";
+import { documentLabel, type ClientDocuments } from "@/lib/documentStatus";
 
 export function IntakeSummary({
   intake,
+  documentDetails,
 }: {
   intake: Omit<ClientIntake, "confirmedAt">;
+  documentDetails?: ClientDocuments;
 }) {
   const fields = [
     ["Contact", intake.contactName],
@@ -47,21 +50,25 @@ export function IntakeSummary({
         <p className="font-semibold">Document readiness</p>
         <ul className="mt-1 divide-y divide-line">
           {documents.map((document) => {
-            const ready = intake.documentsReady.includes(document.id);
+            const status =
+              documentDetails?.[document.id]?.status ??
+              (intake.documentsReady.includes(document.id)
+                ? "Ready"
+                : "Requested");
             return (
               <li
                 key={document.id}
                 className="flex items-center justify-between gap-3 py-2"
               >
-                {document.label}
+                {documentLabel(document.id, intake.businessType)}
                 <span
                   className={
-                    ready
+                    status !== "Requested"
                       ? "chip bg-success/10 text-success"
                       : "chip text-muted"
                   }
                 >
-                  {ready ? "Ready" : "Will share later"}
+                  {status}
                 </span>
               </li>
             );

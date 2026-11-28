@@ -9,6 +9,7 @@ import { WorkspaceLink } from "@/components/layout/WorkspaceLink";
 import { StatCard } from "@/components/dashboard/StatCard";
 import { DueDate } from "@/components/common/DueDate";
 import { EmptyState } from "@/components/common/EmptyState";
+import { PaymentsRenewals } from "./PaymentsRenewals";
 export function SectionDashboard({ section }: { section: OperatingSection }) {
   const { data } = useWorkspace();
   const service = section === "service";
@@ -113,6 +114,7 @@ export function SectionDashboard({ section }: { section: OperatingSection }) {
           )}
         </section>
       </div>
+      {!service && <PaymentsRenewals />}
     </>
   );
 }

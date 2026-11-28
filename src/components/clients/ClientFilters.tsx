@@ -6,6 +6,7 @@ export const emptyClientFilters = {
   status: "",
   marketplace: "",
   manager: "",
+  attention: "",
 };
 export function ClientFilters({
   value,
@@ -19,7 +20,7 @@ export function ClientFilters({
   const set = (key: keyof typeof value, next: string) =>
     onChange({ ...value, [key]: next });
   return (
-    <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-2 xl:grid-cols-[1.5fr_1fr_1fr_1fr]">
+    <div className="grid gap-3 border-b border-line p-4 sm:grid-cols-2 xl:grid-cols-5">
       <label>
         Search clients
         <span className="relative">
@@ -72,6 +73,16 @@ export function ClientFilters({
               {item.name}
             </option>
           ))}
+        </select>
+      </label>
+      <label>
+        Attention
+        <select
+          value={value.attention}
+          onChange={(event) => set("attention", event.target.value)}
+        >
+          <option value="">All clients</option>
+          <option value="needed">Needs attention</option>
         </select>
       </label>
     </div>

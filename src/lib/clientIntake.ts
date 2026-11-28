@@ -34,6 +34,7 @@ export const documents = [
 ] as const;
 export type DocumentId = (typeof documents)[number]["id"];
 export type ClientIntake = {
+  businessType?: import("./documentStatus").BusinessType;
   contactName: string;
   mobile: string;
   email: string;

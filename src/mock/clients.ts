@@ -57,7 +57,9 @@ const seeds: Pick<
 ];
 export const clients: Client[] = seeds.map((seed, index) => {
   const onboardingDate = day(-3 - index * 4);
-  const startDate = day(-3 - index * 4);
+  const renewalOffset = [null, -7, null, null, -17, -25][index];
+  const startDate = day(renewalOffset ?? -3 - index * 4);
+  const validityMonths = renewalOffset === null ? 3 : 1;
   return {
     ...seed,
     onboardingDate,
@@ -76,8 +78,8 @@ export const clients: Client[] = seeds.map((seed, index) => {
           ? ["Marketplace onboarding", "Product listing and catalog design"]
           : ["Marketplace onboarding"],
       startDate,
-      validityMonths: 3,
-      endDate: bundleEndDate(startDate, 3),
+      validityMonths,
+      endDate: bundleEndDate(startDate, validityMonths),
     },
     checklist:
       seed.status === "New"

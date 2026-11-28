@@ -4,6 +4,11 @@ import { ArrowUpRight, Building2 } from "lucide-react";
 import { useWorkspace } from "@/lib/workspace";
 import { displayDate } from "@/lib/dates";
 import { openTaskCount } from "@/lib/onboarding";
+import { onboardingProgress } from "@/lib/onboardingTemplates";
+import { exportCsv } from "@/lib/csv";
+import { endingSoon } from "@/lib/renewals";
+import { Button } from "@/components/ui/Button";
+import { ClientSignals, needsAttention } from "./ClientSignals";
 import { OnboardingProgress } from "./OnboardingProgress";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { WorkspaceLink } from "@/components/layout/WorkspaceLink";
@@ -35,7 +40,8 @@ export function ClientDirectory({
         (!filters.status || filters.status === client.status) &&
         (!filters.marketplace ||
           client.marketplaces.some((item) => item === filters.marketplace)) &&
-        (!filters.manager || filters.manager === client.accountManagerId),
+        (!filters.manager || filters.manager === client.accountManagerId) &&
+        (!filters.attention || needsAttention(client, data.clientActivity)),
     )
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (
@@ -56,6 +62,40 @@ export function ClientDirectory({
           <span className="chip" aria-live="polite">
             {clients.length} {clients.length === 1 ? "client" : "clients"}
           </span>
+          <Button
+            disabled={!clients.length}
+            onClick={() =>
+              exportCsv("sellers-buddy-clients.csv", [
+                [
+                  "Client",
+                  "Marketplaces",
+                  "Account manager",
+                  "Onboarding date",
+                  "Status",
+                  "Progress",
+                  "Open tasks",
+                  "Service end",
+                  "Renewal window (days)",
+                  "Needs attention",
+                ],
+                ...clients.map((client) => [
+                  client.name,
+                  client.marketplaces.join(", "),
+                  managers.find((user) => user.id === client.accountManagerId)
+                    ?.name ?? "",
+                  client.onboardingDate,
+                  client.status,
+                  onboardingProgress(client) + "%",
+                  openTaskCount(client, data.tasks),
+                  client.bundle?.endDate ?? "",
+                  endingSoon(client) ?? "",
+                  needsAttention(client, data.clientActivity) ? "Yes" : "No",
+                ]),
+              ])
+            }
+          >
+            Export CSV
+          </Button>
         </div>
         <ClientFilters
           value={filters}
@@ -126,6 +166,10 @@ export function ClientDirectory({
                       </td>
                       <td>
                         <ClientStatusBadge status={client.status} />
+                        <ClientSignals
+                          client={client}
+                          entries={data.clientActivity}
+                        />
                       </td>
                       <td className="text-center tabular-nums">
                         <OnboardingProgress client={client} />

@@ -4,6 +4,7 @@ import { Plus } from "lucide-react";
 import { Button } from "@/components/ui/Button";
 import { Dialog } from "@/components/ui/Dialog";
 import { ClientForm } from "./ClientForm";
+import { QuickClientForm } from "./QuickClientForm";
 export function AddNewClientModal({
   label = "Add New Client",
 }: {
@@ -11,6 +12,11 @@ export function AddNewClientModal({
 }) {
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [quick, setQuick] = useState(false);
+  const finish = () => {
+    setSaved(true);
+    setOpen(false);
+  };
   return (
     <>
       <Button
@@ -18,18 +24,25 @@ export function AddNewClientModal({
         onClick={() => {
           setOpen(true);
           setSaved(false);
+          setQuick(false);
         }}
       >
         <Plus size={22} /> {label}
       </Button>
       <Dialog title={label} open={open} onOpenChange={setOpen} panel>
-        <ClientForm
-          onClose={() => setOpen(false)}
-          onSaved={() => {
-            setSaved(true);
-            setOpen(false);
-          }}
-        />
+        <div className="mb-4 flex gap-2">
+          <Button aria-pressed={!quick} onClick={() => setQuick(false)}>
+            Full onboarding
+          </Button>
+          <Button aria-pressed={quick} onClick={() => setQuick(true)}>
+            Quick add
+          </Button>
+        </div>
+        {quick ? (
+          <QuickClientForm onSaved={finish} />
+        ) : (
+          <ClientForm onClose={() => setOpen(false)} onSaved={finish} />
+        )}
       </Dialog>
       {saved && (
         <p

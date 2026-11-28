@@ -1,5 +1,10 @@
 import { z } from "zod";
 import { isValid, parseISO } from "date-fns";
+import {
+  businessTypes,
+  documentStatuses,
+  validDriveUrl,
+} from "@/lib/documentStatus";
 import { categories, salesBands } from "@/lib/clientIntake";
 import {
   marketplaces,
@@ -11,6 +16,18 @@ const validDate = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) && isValid(parseISO(value));
 export const clientFormSchema = z
   .object({
+    businessType: z.union([z.literal(""), z.enum(businessTypes)]),
+    documentDetails: z.record(
+      z.enum(["gst", "pan", "bank", "brand", "catalog"]),
+      z.object({
+        status: z.enum(documentStatuses),
+        driveUrl: z
+          .string()
+          .trim()
+          .refine(validDriveUrl, "Enter a Google Drive or Docs HTTPS link.")
+          .optional(),
+      }),
+    ),
     name: z.string().trim().min(2, "Enter the client name.").max(120),
     contactName: z.string().trim().min(2, "Enter the contact name.").max(120),
     mobile: z
@@ -95,6 +112,7 @@ export const clientFormSteps = [
     title: "Your brand",
     fields: [
       "name",
+      "businessType",
       "contactName",
       "mobile",
       "email",
@@ -120,6 +138,6 @@ export const clientFormSteps = [
       "repeat",
     ],
   },
-  { title: "Documents", fields: ["documentsReady"] },
+  { title: "Documents", fields: ["documentDetails"] },
   { title: "Review & submit", fields: ["notes", "confirmed"] },
 ] satisfies { title: string; fields: (keyof ClientFormValues)[] }[];

@@ -1,10 +1,5 @@
 import type { UseFormRegister, FieldErrors } from "react-hook-form";
-import {
-  categories,
-  salesBands,
-  documents,
-  type DocumentId,
-} from "@/lib/clientIntake";
+import { categories, salesBands } from "@/lib/clientIntake";
 import type { ClientFormValues } from "./clientFormSchema";
 
 type Fields = {
@@ -102,54 +97,6 @@ export function BusinessVolumeFields({ register, errors }: Fields) {
         />
         <FieldError message={errors.productCount?.message} />
       </label>
-    </div>
-  );
-}
-export function DocumentReadiness({
-  value,
-  onChange,
-}: {
-  value: DocumentId[];
-  onChange: (value: DocumentId[]) => void;
-}) {
-  return (
-    <div className="grid gap-3">
-      {documents.map((document) => {
-        const ready = value.includes(document.id);
-        return (
-          <fieldset
-            key={document.id}
-            className="rounded-lg border border-line px-3 pb-3"
-          >
-            <legend className="px-1 text-sm font-semibold">
-              {document.label}
-            </legend>
-            <p className="mb-2 text-xs text-muted">{document.hint}</p>
-            <div className="flex flex-wrap gap-3">
-              {[true, false].map((option) => (
-                <label
-                  key={String(option)}
-                  className="flex items-center gap-1.5"
-                >
-                  <input
-                    type="radio"
-                    name={"intake-document-" + document.id}
-                    checked={ready === option}
-                    onChange={() =>
-                      onChange(
-                        option
-                          ? [...value, document.id]
-                          : value.filter((id) => id !== document.id),
-                      )
-                    }
-                  />
-                  {option ? "Ready" : "Will share later"}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        );
-      })}
     </div>
   );
 }

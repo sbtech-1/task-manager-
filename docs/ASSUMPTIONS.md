@@ -13,3 +13,8 @@
 - Template due dates use calendar days from the onboarding date at 5 PM browser local time. Listing and Ads team tasks go to the first active eligible team member, with the account manager as fallback. The account manager is a collaborator on tasks assigned to another team.
 - Listing and ad setup steps depend on the selected services. Dependencies on omitted optional steps are skipped. Reopen completed dependent steps before reopening a prerequisite.
 - Initial activity for legacy records uses the account manager and the original creation timestamp. @mentions create local Service Inbox notifications. Client notes and activity remain in the browser session.
+- Payment amounts and due dates are fictional demo fixtures. The 15-day, 30-day and current-month buckets can overlap. Overdue is separate. Renewal badges show the tightest upcoming window and use the existing bundle end date.
+- Needs attention means five calendar days or more since the latest client activity. The creation date is the fallback.
+- Legacy Ready entries carry forward as Ready. A document marked Ready or Requested is pending until it is Received or Verified. Drive links are stored as URLs. Copies of reminders stay on the clipboard.
+- The workspace keeps one full onboarding draft per browser tab. Quick add uses today's onboarding date, has no bundle or reminder, and generates the base marketplace steps.
+- The client view is a local preview and omits internal notes, internal tasks and document links. It uses the current browser session. Print summary prints this view.

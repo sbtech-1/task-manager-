@@ -10,6 +10,7 @@ import { Topbar } from "./Topbar";
 import { UserMenu } from "./UserMenu";
 import { NotificationBell } from "./NotificationBell";
 import { WorkspaceSearch } from "./WorkspaceSearch";
+import { CommandPalette } from "./CommandPalette";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
 function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
@@ -53,6 +54,7 @@ function Shell({ children }: { children: ReactNode }) {
             open={open}
             toggle={() => setOpen(!open)}
             search={<WorkspaceSearch />}
+            actions={<CommandPalette />}
             notifications={<NotificationBell />}
             user={<UserMenu />}
           />

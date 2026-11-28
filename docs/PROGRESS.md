@@ -12,10 +12,11 @@ Run `npm ci` and `npm run dev`, then open http://localhost:3000. The demo opens 
 | `/service/inbox`      | Client creation, reminders, mentions and service task notifications                 |
 | `/service/my-tasks`   | Existing task views filtered to Service                                             |
 | `/billing/clients`    | Shared client directory and the four-step Add New Client drawer                     |
-| `/billing/dashboard`  | Bundle dates and Billing & Activation workload                                      |
+| `/billing/dashboard`  | Bundle dates, workload, and mock payments and renewals                              |
 | `/billing/inbox`      | Billing & Activation notifications                                                  |
 | `/billing/my-tasks`   | Existing task views filtered to Billing & Activation                                |
 | `/clients/c1`         | Example client detail with service dates, reminder, tasks and marketplace checklist |
+| `/clients/c1/client-view` | Read-only client preview and print summary |
 | `/users`              | Admin user directory, presence and mock invitations                                 |
 
 ## Demo flow
@@ -36,3 +37,11 @@ Run `npm ci` and `npm run dev`, then open http://localhost:3000. The demo opens 
 - Users includes name and email search, role, account status, demo presence, last activity and an invite dialog.
 
 Use `npm run lint`, `npm run type-check` and `npm run build` to verify the project. See [assumptions](ASSUMPTIONS.md) for the demo's behavior.
+
+## Part B demo
+
+1. Open Billing Dashboard, choose a payment bucket and group or filter by company, brand or marketplace.
+2. In either directory, filter by **Needs attention** and export the filtered rows with **Export CSV**.
+3. Open a client to update document status or attach a Drive URL. Use **Copy reminder message** for pending documents.
+4. Choose **Preview client view** to see the client-facing progress and outstanding documents. Use **Print summary** for paper or PDF.
+5. In either onboarding drawer, use **Save as draft** to resume later or **Quick add** to create a minimal client record. Press Ctrl+K to jump to a client, task or workspace page.

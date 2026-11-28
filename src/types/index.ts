@@ -21,6 +21,7 @@ export type BundleService =
 export type ClientStatus =
   (typeof import("@/lib/onboarding").clientStatuses)[number];
 export interface Client {
+  documents?: import("@/lib/documentStatus").ClientDocuments;
   marketplaceStatuses?: Partial<Record<Marketplace, MarketplaceStatus>>;
   intake?: import("@/lib/clientIntake").ClientIntake;
   id: string;
@@ -67,7 +68,8 @@ export interface ClientActivity {
     | "Step reopened"
     | "Task added"
     | "Reminder set"
-    | "Note added";
+    | "Note added"
+    | "Document updated";
   detail: string;
 }
 export interface Project {

@@ -18,6 +18,9 @@ import type {
 import { relativeDate } from "./dates";
 import { bundleEndDate } from "./onboarding";
 import { logActivity } from "./activity";
+import { mockRenewals } from "./renewals";
+import { validDriveUrl, type ClientDocuments } from "./documentStatus";
+import type { DocumentId } from "./clientIntake";
 import {
   generateOnboardingTasks,
   incompleteDependencies,
@@ -183,7 +186,9 @@ function migrateOnboarding() {
     }
   }
 }
-export type Workspace = typeof db;
+export type Workspace = typeof db & {
+  renewals: ReturnType<typeof mockRenewals>;
+};
 const storageKey = "sb-mock-workspace-v2";
 let restored = false;
 function restore() {
@@ -192,7 +197,7 @@ function restore() {
   try {
     const saved = window.sessionStorage.getItem(storageKey);
     if (saved) {
-      const workspace: Workspace = JSON.parse(saved);
+      const workspace: typeof db = JSON.parse(saved);
       if (
         Array.isArray(workspace.clients) &&
         Array.isArray(workspace.clientNotices)
@@ -213,7 +218,7 @@ function snapshot() {
       // Continue with the in-memory workspace if storage is full or blocked.
     }
   }
-  return structuredClone(db);
+  return { ...structuredClone(db), renewals: mockRenewals(clients) };
 }
 const now = () => new Date().toISOString();
 function findTask(id: string) {
@@ -252,6 +257,24 @@ function notify(
 }
 // TODO: Replace the in-memory adapter with the authenticated workspace API.
 export const api = {
+  async setClientDocument(
+    id: string,
+    key: DocumentId,
+    document: NonNullable<ClientDocuments[DocumentId]>,
+    actor: string,
+  ) {
+    const client = findClient(id);
+    if (!validDriveUrl(document.driveUrl ?? ""))
+      throw new Error("Invalid Google Drive URL.");
+    client.documents = { ...client.documents, [key]: document };
+    record(
+      id,
+      actor,
+      "Document updated",
+      key.toUpperCase() + " · " + document.status,
+    );
+    return snapshot();
+  },
   async read() {
     restore();
     return snapshot();

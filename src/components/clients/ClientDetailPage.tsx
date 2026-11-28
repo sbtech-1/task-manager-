@@ -1,5 +1,8 @@
 "use client";
 import { useState } from "react";
+import Link from "next/link";
+import { ClientDocuments } from "./ClientDocuments";
+import { ClientSignals } from "./ClientSignals";
 import {
   ArrowLeft,
   Bell,
@@ -62,6 +65,13 @@ export function ClientDetailPage({ id }: { id: string }) {
           </span>
           <h1>{client.name}</h1>
           <ClientStatusBadge status={client.status} />
+          <Link
+            className="button print:hidden"
+            href={"/clients/" + client.id + "/client-view"}
+          >
+            Preview client view
+          </Link>
+          <ClientSignals client={client} entries={data.clientActivity} />
           <select
             aria-label="Client status"
             value={client.status}
@@ -167,10 +177,14 @@ export function ClientDetailPage({ id }: { id: string }) {
             {client.intake && (
               <section className="surface mb-5 space-y-4 p-5">
                 <h2>Onboarding details</h2>
-                <IntakeSummary intake={client.intake} />
+                <IntakeSummary
+                  intake={client.intake}
+                  documentDetails={client.documents}
+                />
               </section>
             )}
-              <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+            <ClientDocuments key={client.id} client={client} />
+            <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-4 xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
               <ClientTasks client={client} />
               <OnboardingChecklist client={client} />
             </div>

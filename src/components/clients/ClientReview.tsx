@@ -27,7 +27,13 @@ export function ClientReview({
         </p>
       </div>
       <IntakeSummary
-        intake={{ ...values, growOn: values.marketplaces, notes: "" }}
+        intake={{
+          ...values,
+          businessType: values.businessType || undefined,
+          growOn: values.marketplaces,
+          notes: "",
+        }}
+        documentDetails={values.documentDetails}
       />
       {values.services.length > 0 && values.startDate && (
         <>
