@@ -29,6 +29,8 @@ export function ClientReview({
       <IntakeSummary
         intake={{
           ...values,
+          paymentReceipt: values.paymentReceipt ?? undefined,
+          brandNames: values.brandNames.map(({ name }) => name.trim()).filter(Boolean),
           businessType: values.businessType || undefined,
           growOn: values.marketplaces,
           notes: "",

@@ -1,3 +1,7 @@
+import { useFieldArray, type Control, type FieldErrors, type UseFormRegister } from "react-hook-form";
+import { Button } from "@/components/ui/Button";
+import { DocumentViewLink } from "./DocumentViewLink";
+import type { ClientFormValues } from "./clientFormSchema";
 import { documents } from "@/lib/clientIntake";
 import {
   documentLabel,
@@ -66,10 +70,57 @@ export function IntakeDocuments({
                   </span>
                 )}
               </label>
+              <DocumentViewLink url={entry.driveUrl} name={documentLabel(doc.id, businessType)} />
             </div>
           </fieldset>
         );
       })}
     </div>
+  );
+}
+
+export function OtherDocumentFields({
+  control,
+  register,
+  errors,
+}: {
+  control: Control<ClientFormValues>;
+  register: UseFormRegister<ClientFormValues>;
+  errors?: FieldErrors<ClientFormValues>["otherDocuments"];
+}) {
+  const { fields, append, remove } = useFieldArray({ control, name: "otherDocuments" });
+
+  return (
+    <fieldset className="grid gap-3 border-t border-line pt-3">
+      <legend className="pr-2 text-sm font-semibold">Other documents</legend>
+      {fields.map((field, index) => {
+        const error = errors?.[index];
+        return (
+          <fieldset key={field.id} className="grid gap-3 rounded-lg border border-line p-3">
+            <legend className="px-1 text-sm font-semibold">Other document {index + 1}</legend>
+            <label>
+              Document name
+              <input {...register(`otherDocuments.${index}.name`)} maxLength={120} aria-invalid={!!error?.name} />
+              {error?.name && <span role="alert" className="text-xs text-overdue">{error.name.message}</span>}
+            </label>
+            <label>
+              Status
+              <select {...register(`otherDocuments.${index}.status`)}>
+                {documentStatuses.map((status) => <option key={status}>{status}</option>)}
+              </select>
+            </label>
+            <label>
+              Google Drive link
+              <input type="url" {...register(`otherDocuments.${index}.driveUrl`)} aria-invalid={!!error?.driveUrl} />
+              {error?.driveUrl && <span role="alert" className="text-xs text-overdue">{error.driveUrl.message}</span>}
+            </label>
+            <Button className="justify-self-start" onClick={() => remove(index)}>Remove document</Button>
+          </fieldset>
+        );
+      })}
+      <Button className="justify-self-start" onClick={() => append({ name: "", status: "Requested", driveUrl: "" })}>
+        Add other document
+      </Button>
+    </fieldset>
   );
 }

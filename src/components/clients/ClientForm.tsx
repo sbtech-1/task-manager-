@@ -1,24 +1,18 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { format } from "date-fns";
 import { onboardingDraftStorage } from "@/lib/onboardingWindow";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/Button";
 import { useWorkspace } from "@/lib/workspace";
 import { api } from "@/lib/api";
-import {
-  bundleEndDate,
-  bundleServices,
-  marketplaces,
-  repeatOptions,
-  validityOptions,
-} from "@/lib/onboarding";
-import { ChoiceChips } from "./ChoiceChips";
-import { IntakeDocuments } from "./IntakeDocuments";
-import { businessTypes } from "@/lib/documentStatus";
+import { bundleEndDate } from "@/lib/onboarding";
+import { IntakeDocuments, OtherDocumentFields } from "./IntakeDocuments";
 import { documents } from "@/lib/clientIntake";
-import { BrandContactFields, BusinessVolumeFields, BusinessIdentityFields } from "./IntakeFields";
-import { ClientReview, ServiceRun } from "./ClientReview";
+import { BrandContactFields, BusinessDetailsFields } from "./IntakeFields";
+import { PaymentReceiptField } from "./PaymentReceipt";
+import { ClientReview } from "./ClientReview";
 import {
   clientFormSchema,
   clientFormSteps,
@@ -27,7 +21,7 @@ import {
 const months = { "1": 1, "3": 3, "6": 6, "12": 12 } as const;
 const descriptions = [
   "Enter the primary contact and add another contact if needed.",
-  "Enter the business details, marketplace plans and service bundle.",
+  "Enter the company, brands, sales channel and current turnover.",
   "Record document status and optional Google Drive links.",
   "Review the onboarding record and confirm the details.",
 ];
@@ -52,6 +46,7 @@ export function ClientForm({
     }
   });
   const [step, setStep] = useState(Math.min(3, Math.max(0, draft?.step ?? 0)));
+  const [readingReceipt, setReadingReceipt] = useState(false);
   const [draftMessage, setDraftMessage] = useState("");
   const stepHeading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
@@ -69,6 +64,12 @@ export function ClientForm({
     resolver: zodResolver(clientFormSchema),
     defaultValues: {
       name: "",
+      brandNames: [{ name: "" }],
+      salesChannel: "",
+      totalTurnover: "",
+      marketplaceTurnover: "",
+      d2cTurnover: "",
+      offlineTurnover: "",
       accountManagerId: "",
       onboardingDate: "",
       marketplaces: [],
@@ -96,10 +97,14 @@ export function ClientForm({
       confirmed: false,
       businessType: "",
       documentDetails: {},
+      otherDocuments: [],
+      paymentReceipt: null,
       ...draft?.values,
     },
   });
   const values = watch();
+  const managerId = values.accountManagerId || user.id;
+  const onboardingDate = values.onboardingDate || format(new Date(), "yyyy-MM-dd");
   const managers = data.users.filter((user) => user.status === "Active");
   const last = step === clientFormSteps.length - 1;
   const errorFor = (key: keyof ClientFormValues) =>
@@ -115,11 +120,17 @@ export function ClientForm({
           {
             name: values.name,
             documents: values.documentDetails,
-            accountManagerId: values.accountManagerId,
+            accountManagerId: managerId,
             marketplaces: [
               ...new Set([...values.sellsOn, ...values.marketplaces]),
             ],
             intake: {
+              brandNames: values.brandNames.map(({ name }) => name).filter(Boolean),
+              salesChannel: values.salesChannel,
+              totalTurnover: values.totalTurnover,
+              marketplaceTurnover: values.marketplaceTurnover,
+              d2cTurnover: values.d2cTurnover,
+              offlineTurnover: values.offlineTurnover,
               businessType: values.businessType || undefined,
               contactName: values.contactName,
               mobile: values.mobile,
@@ -142,10 +153,12 @@ export function ClientForm({
                     values.documentDetails[doc.id]?.status !== "Requested",
                 )
                 .map((doc) => doc.id),
+              otherDocuments: values.otherDocuments,
+              paymentReceipt: values.paymentReceipt ?? undefined,
               notes: values.notes,
               confirmedAt: new Date().toISOString(),
             },
-            onboardingDate: values.onboardingDate,
+            onboardingDate,
             reminder: values.reminderDate
               ? {
                   date: values.reminderDate,
@@ -153,7 +166,7 @@ export function ClientForm({
                   repeat: values.repeat,
                 }
               : null,
-            bundle: values.services.length
+            bundle: values.services.length && values.startDate
               ? {
                   services: values.services,
                   startDate: values.startDate,
@@ -180,6 +193,7 @@ export function ClientForm({
       className="space-y-6"
       onSubmit={(event) => {
         event.preventDefault();
+        if (readingReceipt) return;
         if (last) void handleSubmit(save)();
         else
           void trigger(clientFormSteps[step].fields).then((valid) => {
@@ -209,167 +223,41 @@ export function ClientForm({
       </div>
       {step === 0 && <BrandContactFields register={register} errors={errors} control={control} />}
       {step === 1 && (
-        <div className="grid gap-5">
-          <label>
-            Brand or business name *
-            <input
-              maxLength={120}
-              {...register("name")}
-              aria-required="true"
-              aria-invalid={!!errors.name}
-            />
-            {errorFor("name")}
-          </label>
-          <label>
-            Business type
-            <select {...register("businessType")}>
-              <option value="">Select business type</option>
-              {businessTypes.map((type) => (
-                <option key={type}>{type}</option>
-              ))}
-            </select>
-          </label>
-          <label>
-            Account Manager *
-            <select
-              {...register("accountManagerId")}
-              aria-required="true"
-              aria-invalid={!!errors.accountManagerId}
-            >
-              <option value="">Select an account manager</option>
-              {managers.map((user) => (
-                <option key={user.id} value={user.id}>
-                  {user.name}
-                </option>
-              ))}
-            </select>
-            {errorFor("accountManagerId")}
-          </label>
-          <label>
-            Onboarding Date *
-            <input
-              type="date"
-              {...register("onboardingDate")}
-              aria-required="true"
-              aria-invalid={!!errors.onboardingDate}
-            />
-            {errorFor("onboardingDate")}
-          </label>
-          <BusinessIdentityFields register={register} errors={errors} />
-          <Controller
-            control={control}
-            name="sellsOn"
-            render={({ field }) => (
-              <ChoiceChips
-                label="Sells on today"
-                options={marketplaces}
-                value={field.value}
-                onChange={field.onChange}
-              />
-            )}
-          />
-          <Controller
-            control={control}
-            name="marketplaces"
-            render={({ field }) => (
-              <ChoiceChips
-                label="Wants to grow on *"
-                options={marketplaces}
-                value={field.value}
-                onChange={field.onChange}
-                error={errors.marketplaces?.message}
-              />
-            )}
-          />
-          <BusinessVolumeFields register={register} errors={errors} />
-          <Controller
-            control={control}
-            name="services"
-            render={({ field }) => (
-              <ChoiceChips
-                label="Bundle services *"
-                options={bundleServices}
-                value={field.value}
-                onChange={field.onChange}
-                error={errors.services?.message}
-              />
-            )}
-          />
-          <div className="grid gap-3">
-            <label>
-              Bundle start date
-              <input type="date" {...register("startDate")} />
-              {errorFor("startDate")}
-            </label>
-            <label>
-              Validity
-              <select {...register("validity")}>
-                {validityOptions.map((item) => (
-                  <option key={item} value={item}>
-                    {item} {item === "1" ? "month" : "months"}
-                  </option>
-                ))}
-              </select>
-            </label>
-          </div>
-          {values.startDate && values.services.length > 0 && (
-            <ServiceRun
-              start={values.startDate}
-              end={bundleEndDate(values.startDate, months[values.validity])}
-            />
-          )}
-          <fieldset className="grid gap-3 border-t border-line pt-3">
-            <legend className="pr-2 text-sm font-semibold">Reminder</legend>
-            <div className="grid gap-3">
-              <label>
-                Reminder date
-                <input type="date" {...register("reminderDate")} />
-                {errorFor("reminderDate")}
-              </label>
-              <label>
-                Repeat
-                <select {...register("repeat")}>
-                  {repeatOptions.map((item) => (
-                    <option key={item}>{item}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label>
-              Reminder note
-              <textarea
-                maxLength={500}
-                rows={2}
-                {...register("reminderNote")}
-              />
-              {errorFor("reminderNote")}
-            </label>
-          </fieldset>
-        </div>
+        <BusinessDetailsFields register={register} errors={errors} control={control} />
       )}
       {step === 2 && (
-        <Controller
-          control={control}
-          name="documentDetails"
-          render={({ field }) => (
-            <IntakeDocuments
-              value={field.value}
-              onChange={field.onChange}
-              businessType={values.businessType || undefined}
-            />
-          )}
-        />
+        <>
+          <Controller
+            control={control}
+            name="documentDetails"
+            render={({ field }) => (
+              <IntakeDocuments
+                value={field.value}
+                onChange={field.onChange}
+                businessType={values.businessType || undefined}
+              />
+            )}
+          />
+          <OtherDocumentFields control={control} register={register} errors={errors.otherDocuments} />
+          <Controller
+            control={control}
+            name="paymentReceipt"
+            render={({ field }) => (
+              <PaymentReceiptField value={field.value} onChange={field.onChange} reading={readingReceipt} setReading={setReadingReceipt} />
+            )}
+          />
+        </>
       )}
       {last && (
         <>
           <ClientReview
-            values={values}
+            values={{ ...values, onboardingDate }}
             manager={
-              managers.find((user) => user.id === values.accountManagerId)?.name
+              managers.find((user) => user.id === managerId)?.name
             }
           />
           <label>
-            Anything else we should know?
+            Other details / remarks
             <textarea rows={3} maxLength={1000} {...register("notes")} />
             {errorFor("notes")}
           </label>
@@ -396,6 +284,7 @@ export function ClientForm({
       </p>
       <div className="form-footer">
         <Button
+          disabled={readingReceipt}
           onClick={() => {
             try {
               onboardingDraftStorage().setItem(
@@ -413,10 +302,10 @@ export function ClientForm({
         >
           Save as draft
         </Button>
-        <Button onClick={() => (step ? setStep(step - 1) : onClose())}>
+        <Button disabled={readingReceipt} onClick={() => (step ? setStep(step - 1) : onClose())}>
           {step ? "Back" : "Cancel"}
         </Button>
-        <Button type="submit" className="primary" disabled={pending}>
+        <Button type="submit" className="primary" disabled={pending || readingReceipt}>
           {last ? (pending ? "Saving…" : "Save client") : "Continue"}
         </Button>
       </div>

@@ -5,7 +5,7 @@ import {
   documentStatuses,
   validDriveUrl,
 } from "@/lib/documentStatus";
-import { categories, salesBands } from "@/lib/clientIntake";
+import { categories, documents, paymentReceiptMaxBytes, salesBands } from "@/lib/clientIntake";
 import {
   marketplaces,
   bundleServices,
@@ -23,6 +23,7 @@ const contactSchema = z.object({
   whatsapp: z.string().trim().refine(validPhone, "Enter a valid WhatsApp number."),
   email: z.string().trim().email("Enter a valid email.").max(254),
 });
+const documentIds = z.enum([documents[0].id, ...documents.slice(1).map(({ id }) => id)]);
 export const clientFormSchema = z
   .object({
     ...contactSchema.shape,
@@ -30,7 +31,7 @@ export const clientFormSchema = z
     additionalContacts: z.array(contactSchema),
     businessType: z.union([z.literal(""), z.enum(businessTypes)]),
     documentDetails: z.record(
-      z.enum(["gst", "pan", "bank", "brand", "catalog"]),
+      documentIds,
       z.object({
         status: z.enum(documentStatuses),
         driveUrl: z
@@ -40,7 +41,13 @@ export const clientFormSchema = z
           .optional(),
       }),
     ),
-    name: z.string().trim().min(2, "Enter the client name.").max(120),
+    name: z.string().trim().min(2, "Enter the company name.").max(120),
+    brandNames: z.array(z.object({ name: z.string().trim().max(120) })).min(1).max(10),
+    salesChannel: z.string().trim().max(120),
+    totalTurnover: z.string().trim().max(60),
+    marketplaceTurnover: z.string().trim().max(60),
+    d2cTurnover: z.string().trim().max(60),
+    offlineTurnover: z.string().trim().max(60),
     city: z.string().trim().max(100),
     category: z.union([z.literal(""), z.enum(categories)]),
     gst: z
@@ -57,16 +64,26 @@ export const clientFormSchema = z
       .string()
       .trim()
       .regex(/^\d{0,9}$/, "Enter a whole number."),
-    documentsReady: z.array(z.enum(["gst", "pan", "bank", "brand", "catalog"])),
+    documentsReady: z.array(documentIds),
+    paymentReceipt: z.object({
+      name: z.string().min(1),
+      dataUrl: z.string()
+        .max(Math.ceil(paymentReceiptMaxBytes / 3) * 4 + 32)
+        .regex(/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/),
+    }).nullish(),
+    otherDocuments: z.array(z.object({
+      name: z.string().trim().min(1, "Enter a document name.").max(120),
+      status: z.enum(documentStatuses),
+      driveUrl: z.string().trim().refine(validDriveUrl, "Enter a Google Drive or Docs HTTPS link."),
+    })),
     notes: z.string().trim().max(1000),
     confirmed: z
       .boolean()
       .refine(Boolean, "Confirm the details before saving."),
-    accountManagerId: z.string().min(1, "Select an account manager."),
-    onboardingDate: z.string().refine(validDate, "Enter an onboarding date."),
+    accountManagerId: z.string(),
+    onboardingDate: z.string().refine((value) => !value || validDate(value), "Enter a valid onboarding date."),
     marketplaces: z
-      .array(z.enum(marketplaces))
-      .min(1, "Select at least one marketplace."),
+      .array(z.enum(marketplaces)),
     reminderDate: z
       .string()
       .refine(
@@ -76,8 +93,7 @@ export const clientFormSchema = z
     reminderNote: z.string().trim().max(500),
     repeat: z.enum(repeatOptions),
     services: z
-      .array(z.enum(bundleServices))
-      .min(1, "Select at least one service."),
+      .array(z.enum(bundleServices)),
     startDate: z
       .string()
       .refine(
@@ -85,29 +101,6 @@ export const clientFormSchema = z
         "Enter a valid service start date.",
       ),
     validity: z.enum(validityOptions),
-  })
-  .superRefine((values, context) => {
-    if (values.services.length && !values.startDate)
-      context.addIssue({
-        code: "custom",
-        path: ["startDate"],
-        message: "Enter a start date for the bundle.",
-      });
-    if (values.startDate && !values.services.length)
-      context.addIssue({
-        code: "custom",
-        path: ["services"],
-        message: "Select at least one bundle service.",
-      });
-    if (
-      !values.reminderDate &&
-      (values.reminderNote || values.repeat !== "Does not repeat")
-    )
-      context.addIssue({
-        code: "custom",
-        path: ["reminderDate"],
-        message: "Enter a date for the reminder.",
-      });
   });
 export type ClientFormValues = z.infer<typeof clientFormSchema>;
 export const clientFormSteps = [
@@ -125,26 +118,17 @@ export const clientFormSteps = [
     ],
   },
   {
-    title: "Business, marketplaces and services",
+    title: "Business details",
     fields: [
       "name",
-      "businessType",
-      "category",
-      "gst",
-      "accountManagerId",
-      "onboardingDate",
-      "sellsOn",
-      "marketplaces",
-      "monthlySales",
-      "productCount",
-      "services",
-      "startDate",
-      "validity",
-      "reminderDate",
-      "reminderNote",
-      "repeat",
+      "brandNames",
+      "salesChannel",
+      "totalTurnover",
+      "marketplaceTurnover",
+      "d2cTurnover",
+      "offlineTurnover",
     ],
   },
-  { title: "Documents", fields: ["documentDetails"] },
+  { title: "Documents checklist", fields: ["documentDetails", "otherDocuments", "paymentReceipt"] },
   { title: "Review and submit", fields: ["notes", "confirmed"] },
 ] satisfies { title: string; fields: (keyof ClientFormValues)[] }[];

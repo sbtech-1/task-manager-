@@ -23,9 +23,10 @@ export const documentState = (client: Client, id: DocumentId) =>
   client.documents?.[id]?.status ??
   (client.intake?.documentsReady.includes(id) ? "Ready" : "Requested");
 export const pendingDocuments = (client: Client) =>
-  documents.filter((doc) =>
-    ["Requested", "Ready"].includes(documentState(client, doc.id)),
-  );
+  documents.filter((doc) => {
+    if (doc.id === "logo" && !client.documents?.logo && !client.intake?.documentsReady.includes("logo")) return false;
+    return ["Requested", "Ready"].includes(documentState(client, doc.id));
+  });
 export function validDriveUrl(value: string) {
   if (!value) return true;
   try {

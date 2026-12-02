@@ -1,4 +1,6 @@
 import { documents, type ClientIntake } from "@/lib/clientIntake";
+import { DocumentViewLink } from "./DocumentViewLink";
+import { PaymentReceiptPreview } from "./PaymentReceipt";
 import { MarketplaceChips } from "./MarketplaceChips";
 import { documentLabel, type ClientDocuments } from "@/lib/documentStatus";
 
@@ -9,6 +11,14 @@ export function IntakeSummary({
   intake: Omit<ClientIntake, "confirmedAt">;
   documentDetails?: ClientDocuments;
 }) {
+  const businessFields = [
+    ["Brand names", intake.brandNames?.join(", ")],
+    ["Sales channel", intake.salesChannel],
+    ["Current turnover (total)", intake.totalTurnover],
+    ["Online / Marketplaces", intake.marketplaceTurnover],
+    ["D2C", intake.d2cTurnover],
+    ["Offline", intake.offlineTurnover],
+  ];
   const fields = [
     ["Contact", intake.contactName],
     ["Designation", intake.designation],
@@ -17,6 +27,7 @@ export function IntakeSummary({
     ["Email", intake.email],
     ["City", intake.city],
     ["Address", intake.address],
+    ...businessFields.filter(([, value]) => !!value),
     ["Category", intake.category],
     ["GST number", intake.gst],
     ["Monthly online sales", intake.monthlySales],
@@ -77,7 +88,7 @@ export function IntakeSummary({
             return (
               <li
                 key={document.id}
-                className="flex items-center justify-between gap-3 py-2"
+                className="flex flex-wrap items-center justify-between gap-3 py-2"
               >
                 {documentLabel(document.id, intake.businessType)}
                 <span
@@ -89,14 +100,28 @@ export function IntakeSummary({
                 >
                   {status}
                 </span>
+                <DocumentViewLink url={documentDetails?.[document.id]?.driveUrl} name={documentLabel(document.id, intake.businessType)} />
               </li>
             );
           })}
+          {intake.otherDocuments?.map((document, index) => (
+            <li key={index} className="flex flex-wrap items-center justify-between gap-3 py-2">
+              <span className="break-all">{document.name}</span>
+              <span className="chip">{document.status}</span>
+              <DocumentViewLink url={document.driveUrl} name={document.name} />
+            </li>
+          ))}
         </ul>
       </div>
+      {intake.paymentReceipt && (
+        <section className="space-y-2">
+          <h3 className="font-semibold">Payment receipt</h3>
+          <PaymentReceiptPreview receipt={intake.paymentReceipt} />
+        </section>
+      )}
       {intake.notes && (
         <div>
-          <p className="font-semibold">Additional notes</p>
+          <p className="font-semibold">Other details / remarks</p>
           <p className="whitespace-pre-wrap break-words text-muted">
             {intake.notes}
           </p>

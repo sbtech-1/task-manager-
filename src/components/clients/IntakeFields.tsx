@@ -1,6 +1,5 @@
 import { useFieldArray, type Control, type UseFormRegister, type FieldErrors } from "react-hook-form";
 import { Button } from "@/components/ui/Button";
-import { categories, salesBands } from "@/lib/clientIntake";
 import type { ClientFormValues } from "./clientFormSchema";
 
 type Fields = {
@@ -61,53 +60,55 @@ export function BrandContactFields({ register, errors, control }: Fields & { con
     </div>
   );
 }
-export function BusinessIdentityFields({ register, errors }: Fields) {
+const turnoverFields = [
+  ["totalTurnover", "Total"],
+  ["marketplaceTurnover", "Online / Marketplaces"],
+  ["d2cTurnover", "D2C"],
+  ["offlineTurnover", "Offline"],
+] as const;
+
+export function BusinessDetailsFields({ register, errors, control }: Fields & { control: Control<ClientFormValues> }) {
+  const { fields, append, remove } = useFieldArray({ control, name: "brandNames" });
   return (
-    <div className="grid gap-4">
+    <div className="grid gap-5">
       <label>
-        Main product category
-        <select {...register("category")}>
-          <option value="">Select category</option>
-          {categories.map((category) => (
-            <option key={category}>{category}</option>
-          ))}
-        </select>
+        Company name *
+        <input {...register("name")} autoComplete="organization" maxLength={120} required aria-invalid={!!errors.name} />
+        <FieldError message={errors.name?.message} />
       </label>
+      <fieldset className="grid gap-3 border-t border-line pt-3">
+        <legend className="pr-2 text-sm font-semibold">Brand names</legend>
+        {fields.map((brand, index) => (
+          <div key={brand.id} className="flex items-end gap-2">
+            <label className="min-w-0 flex-1">
+              Brand name {index + 1}
+              <input {...register(`brandNames.${index}.name`)} maxLength={120} aria-invalid={!!errors.brandNames?.[index]?.name} />
+              <FieldError message={errors.brandNames?.[index]?.name?.message} />
+            </label>
+            {index > 0 && (
+              <Button onClick={() => remove(index)} aria-label={`Remove brand name ${index + 1}`}>Remove</Button>
+            )}
+          </div>
+        ))}
+        <Button className="justify-self-start" disabled={fields.length >= 10} onClick={() => append({ name: "" })}>
+          Add another brand
+        </Button>
+      </fieldset>
       <label>
-        GST number
-        <input
-          maxLength={15}
-          autoCapitalize="characters"
-          {...register("gst")}
-          aria-invalid={!!errors.gst}
-        />
-        <FieldError message={errors.gst?.message} />
+        Sales channel
+        <input {...register("salesChannel")} maxLength={120} aria-invalid={!!errors.salesChannel} />
+        <FieldError message={errors.salesChannel?.message} />
       </label>
-    </div>
-  );
-}
-export function BusinessVolumeFields({ register, errors }: Fields) {
-  return (
-    <div className="grid gap-3">
-      <label>
-        Current monthly online sales
-        <select {...register("monthlySales")}>
-          <option value="">Select a range</option>
-          {salesBands.map((band) => (
-            <option key={band}>{band}</option>
-          ))}
-        </select>
-      </label>
-      <label>
-        Approx. number of products
-        <input
-          inputMode="numeric"
-          maxLength={9}
-          {...register("productCount")}
-          aria-invalid={!!errors.productCount}
-        />
-        <FieldError message={errors.productCount?.message} />
-      </label>
+      <fieldset className="grid gap-3 border-t border-line pt-3 sm:grid-cols-2">
+        <legend className="pr-2 text-sm font-semibold">Current turnover</legend>
+        {turnoverFields.map(([field, label]) => (
+          <label key={field}>
+            {label}
+            <input {...register(field)} maxLength={60} aria-invalid={!!errors[field]} />
+            <FieldError message={errors[field]?.message} />
+          </label>
+        ))}
+      </fieldset>
     </div>
   );
 }

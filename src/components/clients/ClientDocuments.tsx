@@ -11,6 +11,7 @@ import {
 import { useWorkspace } from "@/lib/workspace";
 import { api } from "@/lib/api";
 import type { Client } from "@/types";
+import { DocumentViewLink } from "./DocumentViewLink";
 import { Button } from "@/components/ui/Button";
 function DocumentRow({ client, id }: { client: Client; id: DocumentId }) {
   const { run, user, pending } = useWorkspace();
@@ -66,6 +67,7 @@ function DocumentRow({ client, id }: { client: Client; id: DocumentId }) {
       <Button type="submit" disabled={pending}>
         Save
       </Button>
+      <DocumentViewLink url={client.documents?.[id]?.driveUrl} name={label} />
       {error && (
         <p className="text-sm text-overdue" role="alert">
           {error}
@@ -110,6 +112,13 @@ export function ClientDocuments({ client }: { client: Client }) {
       </div>
       {documents.map((doc) => (
         <DocumentRow client={client} id={doc.id} key={doc.id} />
+      ))}
+      {client.intake?.otherDocuments?.map((document, index) => (
+        <div key={index} className="flex flex-wrap items-center gap-3 border-t border-line py-3">
+          <span className="break-all">{document.name}</span>
+          <span className="chip">{document.status}</span>
+          <DocumentViewLink url={document.driveUrl} name={document.name} />
+        </div>
       ))}
     </section>
   );

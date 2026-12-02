@@ -31,6 +31,7 @@ export const documents = [
     label: "Product catalog",
     hint: "Spreadsheet or product photos",
   },
+  { id: "logo", label: "Logo", hint: "Brand logo file" },
 ] as const;
 export type DocumentId = (typeof documents)[number]["id"];
 export type AdditionalContact = {
@@ -40,7 +41,17 @@ export type AdditionalContact = {
   whatsapp: string;
   email: string;
 };
+export const paymentReceiptMaxBytes = 1024 * 1024;
+export type PaymentReceipt = { name: string; dataUrl: string };
+
 export type ClientIntake = {
+  paymentReceipt?: PaymentReceipt;
+  brandNames?: string[];
+  salesChannel?: string;
+  totalTurnover?: string;
+  marketplaceTurnover?: string;
+  d2cTurnover?: string;
+  offlineTurnover?: string;
   businessType?: import("./documentStatus").BusinessType;
   contactName: string;
   mobile: string;
@@ -57,6 +68,7 @@ export type ClientIntake = {
   monthlySales: string;
   productCount: string;
   documentsReady: DocumentId[];
+  otherDocuments?: { name: string; status: import("./documentStatus").DocumentStatus; driveUrl: string }[];
   notes: string;
   confirmedAt: string;
 };
