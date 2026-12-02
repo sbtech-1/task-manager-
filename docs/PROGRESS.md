@@ -10,6 +10,7 @@ Run `npm ci` and `npm run dev`, then open http://localhost:3000. The demo opens 
 | `/login`              | Branded demo sign-in for Admin, Manager or User                                       |
 | `/forgot-password`    | Simulated password-reset request                                                     |
 | `/service/onboarding` | Search and filter the shared client directory or start onboarding                                       |
+| `/service/onboarding/new` | Full onboarding and Quick add in a separate browser tab |
 | `/service/dashboard`  | Recent onboarding, service workload and overdue work                                |
 | `/service/inbox`      | Client creation, reminders, mentions and service task notifications                 |
 | `/service/my-tasks`   | Existing task views filtered to Service                                             |

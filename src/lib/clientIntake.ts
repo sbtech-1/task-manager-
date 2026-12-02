@@ -33,10 +33,21 @@ export const documents = [
   },
 ] as const;
 export type DocumentId = (typeof documents)[number]["id"];
+export type AdditionalContact = {
+  contactName: string;
+  designation: string;
+  mobile: string;
+  whatsapp: string;
+  email: string;
+};
 export type ClientIntake = {
   businessType?: import("./documentStatus").BusinessType;
   contactName: string;
   mobile: string;
+  whatsapp?: string;
+  designation?: string;
+  address?: string;
+  additionalContacts?: AdditionalContact[];
   email: string;
   city: string;
   category: string;

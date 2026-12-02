@@ -187,7 +187,9 @@ export function ClientDetailPage({ id }: { id: string }) {
               <Property label="Contact">
                 {intake.contactName}
                 <p className="break-words text-muted">{intake.email}</p>
-                <p>{intake.mobile}</p>
+                {intake.designation && <p className="text-muted">{intake.designation}</p>}
+                {intake.whatsapp && intake.mobile && <p>Mobile {intake.mobile}</p>}
+                {(intake.whatsapp || intake.mobile) && <p>WhatsApp {intake.whatsapp ?? intake.mobile}</p>}
               </Property>
             )}
           </dl>

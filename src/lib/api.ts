@@ -18,6 +18,7 @@ import type {
 import { relativeDate } from "./dates";
 import { bundleEndDate } from "./onboarding";
 import { logActivity } from "./activity";
+import { onboardingOpener, onboardingSavedEvent } from "./onboardingWindow";
 import { mockRenewals } from "./renewals";
 import { validDriveUrl, type ClientDocuments } from "./documentStatus";
 import type { DocumentId } from "./clientIntake";
@@ -191,11 +192,11 @@ export type Workspace = typeof db & {
 };
 const storageKey = "sb-mock-workspace-v2";
 let restored = false;
-function restore() {
-  if (restored || typeof window === "undefined") return;
+function restore(force = false) {
+  if ((!force && restored) || typeof window === "undefined") return;
   restored = true;
   try {
-    const saved = window.sessionStorage.getItem(storageKey);
+    const saved = onboardingOpener()?.sessionStorage.getItem(storageKey) ?? window.sessionStorage.getItem(storageKey);
     if (saved) {
       const workspace: typeof db = JSON.parse(saved);
       if (
@@ -279,10 +280,16 @@ export const api = {
     restore();
     return snapshot();
   },
+  async refreshFromSession() {
+    restore(true);
+    return snapshot();
+  },
   async createClient(
     input: Omit<Client, "id" | "status" | "tasks" | "checklist" | "createdAt">,
     actorId: string,
   ) {
+    const opener = onboardingOpener();
+    if (opener) restore(true);
     if (
       db.clients.some(
         (client) => client.name.toLowerCase() === input.name.toLowerCase(),
@@ -329,7 +336,16 @@ export const api = {
       at: now(),
       read: false,
     });
-    return snapshot();
+    const result = snapshot();
+    if (opener) {
+      try {
+        opener.sessionStorage.setItem(storageKey, JSON.stringify(db));
+        opener.dispatchEvent(new Event(onboardingSavedEvent));
+      } catch {
+        // The onboarding tab retains the saved client if its opener is unavailable.
+      }
+    }
+    return result;
   },
   async setMarketplaceStatus(
     clientId: string,

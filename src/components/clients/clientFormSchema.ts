@@ -14,8 +14,20 @@ import {
 } from "@/lib/onboarding";
 const validDate = (value: string) =>
   /^\d{4}-\d{2}-\d{2}$/.test(value) && isValid(parseISO(value));
+const validPhone = (value: string) =>
+  /^(?:\+?91)?[6-9]\d{9}$/.test(value.replace(/[\s-]/g, ""));
+const contactSchema = z.object({
+  contactName: z.string().trim().min(2, "Enter the contact person’s name.").max(120),
+  designation: z.string().trim().max(100),
+  mobile: z.string().trim().refine(value => !value || validPhone(value), "Enter a valid Indian mobile number."),
+  whatsapp: z.string().trim().refine(validPhone, "Enter a valid WhatsApp number."),
+  email: z.string().trim().email("Enter a valid email.").max(254),
+});
 export const clientFormSchema = z
   .object({
+    ...contactSchema.shape,
+    address: z.string().trim().max(500),
+    additionalContacts: z.array(contactSchema),
     businessType: z.union([z.literal(""), z.enum(businessTypes)]),
     documentDetails: z.record(
       z.enum(["gst", "pan", "bank", "brand", "catalog"]),
@@ -29,15 +41,6 @@ export const clientFormSchema = z
       }),
     ),
     name: z.string().trim().min(2, "Enter the client name.").max(120),
-    contactName: z.string().trim().min(2, "Enter the contact name.").max(120),
-    mobile: z
-      .string()
-      .trim()
-      .refine(
-        (value) => /^(?:\+?91)?[6-9]\d{9}$/.test(value.replace(/[\s-]/g, "")),
-        "Enter a valid Indian mobile number.",
-      ),
-    email: z.string().trim().email("Enter a valid email.").max(254),
     city: z.string().trim().max(100),
     category: z.union([z.literal(""), z.enum(categories)]),
     gst: z
@@ -109,23 +112,27 @@ export const clientFormSchema = z
 export type ClientFormValues = z.infer<typeof clientFormSchema>;
 export const clientFormSteps = [
   {
-    title: "Your brand",
+    title: "Contact details",
+    fields: [
+      "contactName",
+      "designation",
+      "mobile",
+      "whatsapp",
+      "email",
+      "city",
+      "address",
+      "additionalContacts",
+    ],
+  },
+  {
+    title: "Business, marketplaces and services",
     fields: [
       "name",
       "businessType",
-      "contactName",
-      "mobile",
-      "email",
-      "city",
       "category",
       "gst",
       "accountManagerId",
       "onboardingDate",
-    ],
-  },
-  {
-    title: "Marketplaces and services",
-    fields: [
       "sellsOn",
       "marketplaces",
       "monthlySales",

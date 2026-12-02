@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { onboardingDraftStorage } from "@/lib/onboardingWindow";
 import { Controller, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/Button";
@@ -16,7 +17,7 @@ import { ChoiceChips } from "./ChoiceChips";
 import { IntakeDocuments } from "./IntakeDocuments";
 import { businessTypes } from "@/lib/documentStatus";
 import { documents } from "@/lib/clientIntake";
-import { BrandContactFields, BusinessVolumeFields } from "./IntakeFields";
+import { BrandContactFields, BusinessVolumeFields, BusinessIdentityFields } from "./IntakeFields";
 import { ClientReview, ServiceRun } from "./ClientReview";
 import {
   clientFormSchema,
@@ -25,8 +26,8 @@ import {
 } from "./clientFormSchema";
 const months = { "1": 1, "3": 3, "6": 6, "12": 12 } as const;
 const descriptions = [
-  "Capture the brand, primary contact, and Sellers Buddy account owner.",
-  "Record current channels, growth plans, and the service bundle.",
+  "Enter the primary contact and add another contact if needed.",
+  "Enter the business details, marketplace plans and service bundle.",
   "Record document status and optional Google Drive links.",
   "Review the onboarding record and confirm the details.",
 ];
@@ -44,7 +45,7 @@ export function ClientForm({
   } | null>(() => {
     try {
       return JSON.parse(
-        sessionStorage.getItem("sb-client-intake-draft") ?? "null",
+        onboardingDraftStorage().getItem("sb-client-intake-draft") ?? "null",
       );
     } catch {
       return null;
@@ -79,6 +80,10 @@ export function ClientForm({
       validity: "3",
       contactName: "",
       mobile: "",
+      whatsapp: draft?.values.mobile ?? "",
+      designation: "",
+      address: "",
+      additionalContacts: [],
       email: "",
       city: "",
       category: "",
@@ -118,6 +123,10 @@ export function ClientForm({
               businessType: values.businessType || undefined,
               contactName: values.contactName,
               mobile: values.mobile,
+              whatsapp: values.whatsapp,
+              designation: values.designation,
+              address: values.address,
+              additionalContacts: values.additionalContacts,
               email: values.email,
               city: values.city,
               category: values.category,
@@ -160,7 +169,7 @@ export function ClientForm({
         ),
       () => {
         try {
-          sessionStorage.removeItem("sb-client-intake-draft");
+          onboardingDraftStorage().removeItem("sb-client-intake-draft");
         } catch {}
         onSaved();
       },
@@ -198,8 +207,9 @@ export function ClientForm({
         </div>
         <p className="max-w-prose text-sm text-muted">{descriptions[step]}</p>
       </div>
-      {step === 0 && (
-        <div className="grid gap-4">
+      {step === 0 && <BrandContactFields register={register} errors={errors} control={control} />}
+      {step === 1 && (
+        <div className="grid gap-5">
           <label>
             Brand or business name *
             <input
@@ -210,7 +220,6 @@ export function ClientForm({
             />
             {errorFor("name")}
           </label>
-          <BrandContactFields register={register} errors={errors} />
           <label>
             Business type
             <select {...register("businessType")}>
@@ -246,10 +255,7 @@ export function ClientForm({
             />
             {errorFor("onboardingDate")}
           </label>
-        </div>
-      )}
-      {step === 1 && (
-        <div className="grid gap-5">
+          <BusinessIdentityFields register={register} errors={errors} />
           <Controller
             control={control}
             name="sellsOn"
@@ -392,7 +398,7 @@ export function ClientForm({
         <Button
           onClick={() => {
             try {
-              sessionStorage.setItem(
+              onboardingDraftStorage().setItem(
                 "sb-client-intake-draft",
                 JSON.stringify({
                   step,

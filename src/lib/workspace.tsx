@@ -1,5 +1,6 @@
 "use client";
-import { createContext, useContext, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { onboardingSavedEvent } from "./onboardingWindow";
 import {
   QueryClient,
   QueryClientProvider,
@@ -53,6 +54,11 @@ function WorkspaceQuery({ children }: { children: ReactNode }) {
     staleTime: Infinity,
   });
   const client = useQueryClient();
+  useEffect(() => {
+    const refresh = () => { void api.refreshFromSession().then(data => client.setQueryData(key, data)); };
+    window.addEventListener(onboardingSavedEvent, refresh);
+    return () => window.removeEventListener(onboardingSavedEvent, refresh);
+  }, [client]);
   const mutation = useMutation({
     mutationFn: (request: () => Promise<Workspace>) => request(),
     onSuccess: (data) => client.setQueryData(key, data),

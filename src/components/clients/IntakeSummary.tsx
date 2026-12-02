@@ -11,9 +11,12 @@ export function IntakeSummary({
 }) {
   const fields = [
     ["Contact", intake.contactName],
-    ["Mobile (WhatsApp)", intake.mobile],
+    ["Designation", intake.designation],
+    ["Mobile number", intake.whatsapp === undefined ? "" : intake.mobile],
+    ["WhatsApp", intake.whatsapp ?? intake.mobile],
     ["Email", intake.email],
     ["City", intake.city],
+    ["Address", intake.address],
     ["Category", intake.category],
     ["GST number", intake.gst],
     ["Monthly online sales", intake.monthlySales],
@@ -29,6 +32,22 @@ export function IntakeSummary({
           </div>
         ))}
       </dl>
+      {!!intake.additionalContacts?.length && (
+        <section className="space-y-2">
+          <h3 className="font-semibold">Additional contacts</h3>
+          <ul className="divide-y divide-line">
+            {intake.additionalContacts.map((contact, index) => (
+              <li key={index} className="break-words py-2">
+                <p className="font-medium">{contact.contactName}</p>
+                {contact.designation && <p className="text-muted">{contact.designation}</p>}
+                {contact.mobile && <p>Mobile number {contact.mobile}</p>}
+                <p>WhatsApp {contact.whatsapp}</p>
+                <p>{contact.email}</p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       <div className="grid gap-3 sm:grid-cols-2">
         {(
           [
