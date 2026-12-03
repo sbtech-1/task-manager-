@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -30,9 +30,11 @@ export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean
     defaultValues: { employeeId: "", password: "", remember: false },
   });
   const [greeting, setGreeting] = useState("");
+  const [typingEmployeeId, setTypingEmployeeId] = useState(false);
   const [hasRememberedId, setHasRememberedId] = useState(false);
   const [credentialError, setCredentialError] = useState("");
   const [success, setSuccess] = useState("");
+  const smileyRef = useRef<HTMLSpanElement>(null);
   const employee = register("employeeId");
   const password = register("password");
   const validId = employeeFormat.test(watch("employeeId"));
@@ -94,9 +96,29 @@ export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean
     window.setTimeout(() => router.push(defaultPageForRole(signedIn.role)), 300);
   }
 
+  function resetGaze() {
+    smileyRef.current?.style.removeProperty("--login-eye-x");
+    smileyRef.current?.style.removeProperty("--login-eye-y");
+  }
+
   return (
-    <div className="auth-login">
-      <h1>{reset ? "Reset password" : "Sign in"}</h1>
+    <div className="auth-login" onPointerMove={event => {
+      const smiley = smileyRef.current;
+      if (!smiley || event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const bounds = smiley.getBoundingClientRect();
+      const x = event.clientX - (bounds.left + bounds.width / 2);
+      const y = event.clientY - (bounds.top + bounds.height / 2);
+      const distance = Math.max(60, Math.hypot(x, y));
+      smiley.style.setProperty("--login-eye-x", `${x / distance * 2.5}px`);
+      smiley.style.setProperty("--login-eye-y", `${y / distance * 2.5}px`);
+    }} onPointerLeave={resetGaze}>
+      <div className="auth-login-heading">
+        <h1>{reset ? "Reset password" : "Sign in"}</h1>
+        {!reset && <span className="auth-login-smile" ref={smileyRef} data-smiling={typingEmployeeId} aria-hidden="true">
+          <span className="auth-login-eye" />
+          <span className="auth-login-eye" />
+        </span>}
+      </div>
       <p id={reset ? "auth-help" : undefined} className="auth-intro">{reset ? "Password resets are handled by your administrator. Contact them with your employee ID." : [greeting, "Sign in to continue."].filter(Boolean).join(" ")}</p>
       {reset ? <Link href="/login" className="auth-text-button">Back to sign in</Link> :
         <>
@@ -109,10 +131,15 @@ export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean
               <input {...employee} id="employee-id" className="auth-mono" autoComplete="username" autoCapitalize="characters" spellCheck={false}
                 placeholder="EMP001" aria-invalid={!!idError} aria-describedby={idError ? "employee-id-error" : undefined}
                 onChange={event => {
+                  resetGaze();
                   event.target.value = event.target.value.toUpperCase();
+                  setTypingEmployeeId(event.target.value.length > 0);
                   void employee.onChange(event);
                   saveAuthHelpDetail("employeeId", event.target.value);
                   setCredentialError("");
+                }} onBlur={event => {
+                  setTypingEmployeeId(false);
+                  void employee.onBlur(event);
                 }} />
               {validId && <BadgeCheck className="auth-id-check" size={18} aria-label="Employee ID format valid" />}
             </div>
