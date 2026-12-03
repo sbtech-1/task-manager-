@@ -27,10 +27,29 @@ export const sections = [
     href: "/billing/clients",
   },
   { id: "projects", label: "Projects", icon: FolderKanban, href: "" },
-  { id: "users", label: "Users", icon: Users, href: "/users" },
+  { id: "users", label: "Employees", icon: Users, href: "/users" },
   { id: "reports", label: "Reports", icon: ChartNoAxesCombined, href: "" },
 ] as const;
 export type Section = (typeof sections)[number]["id"];
+export const sectionPermissions = {
+  home: ["Dashboard:View"],
+  sales: ["Sales:View", "Leads:View"],
+  service: ["Onboarding:View"],
+  billing: ["Billing:View", "Account Activation:View"],
+  projects: ["Projects:View"],
+  users: ["Employees:View", "Roles & Permissions:View"],
+  reports: ["Reports:View"],
+} as const satisfies Record<Section, readonly import("./access").Permission[]>;
+export function defaultPageForRole(role?: import("./access").AccessRole) {
+  const can = (permission: import("./access").Permission) => role?.permissions.includes(permission) ?? false;
+  const section = sections.find(item => item.href && sectionPermissions[item.id].some(can));
+  if (section) return section.href;
+  if (can("Projects:View")) return "/projects";
+  if (can("Tasks:View")) return "/my-tasks";
+  if (can("Reports:View")) return "/reports";
+  return "/home";
+}
+
 export type OperatingSection = "service" | "billing";
 export const sectionById = (id: Section) =>
   sections.find((section) => section.id === id)!;
@@ -41,7 +60,7 @@ export function navigation(id: Section) {
     icon: LayoutDashboard,
   };
   if (id === "home") return [dashboard];
-  if (id === "users") return [{ label: "Users", href: "/users", icon: Users }];
+  if (id === "users") return [{ label: "Employee Management", href: "/users", icon: Users }];
   if (id !== "service" && id !== "billing") return [];
   return [
     {

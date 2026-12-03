@@ -3,12 +3,12 @@ import { useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { Dialog } from "@/components/ui/Dialog";
 import { useWorkspace } from "@/lib/workspace";
-import { navigation } from "@/lib/sections";
+import { navigation, sectionPermissions, sections } from "@/lib/sections";
 import { WorkspaceLink } from "./WorkspaceLink";
 export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState("");
-  const { data, role } = useWorkspace();
+  const { data, can } = useWorkspace();
   useEffect(() => {
     const listener = (event: KeyboardEvent) => {
       if (event.key.toLowerCase() === "k" && (event.ctrlKey || event.metaKey)) {
@@ -20,18 +20,13 @@ export function CommandPalette() {
     window.addEventListener("keydown", listener);
     return () => window.removeEventListener("keydown", listener);
   }, []);
-  const pages = [
-    ...navigation("home"),
-    ...navigation("service").map((page) => ({
-      ...page,
-      label: "Service · " + page.label,
-    })),
-    ...navigation("billing").map((page) => ({
-      ...page,
-      label: "Billing & Activation · " + page.label,
-    })),
-    ...(role === "Admin" ? navigation("users") : []),
-  ].map((page) => ({ href: page.href, title: page.label, type: "Page" }));
+  const pages = sections
+    .filter(section => sectionPermissions[section.id].some(can))
+    .flatMap(section => navigation(section.id).map(page => ({
+      href: page.href,
+      title: section.id === "home" ? page.label : section.label + " · " + page.label,
+      type: "Page",
+    })));
   const search = query.trim().toLowerCase();
   const results = [
     ...pages,

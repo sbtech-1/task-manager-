@@ -8,7 +8,10 @@ export const metadata: Metadata = {
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-theme="system" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: `try{var theme=localStorage.getItem("sb-auth-theme");if(theme==="light"||theme==="dark"||theme==="system")document.documentElement.dataset.theme=theme}catch{}` }} />
+      </head>
       <body>{children}</body>
     </html>
   );

@@ -3,11 +3,11 @@ import { sections, type Section } from "@/lib/sections";
 import { WorkspaceLink } from "./WorkspaceLink";
 export function SectionRail({
   current,
-  isAdmin,
+  visibleSections,
   onNavigate,
 }: {
   current: Section;
-  isAdmin: boolean;
+  visibleSections: Section[];
   onNavigate: (id: Section) => void;
 }) {
   return (
@@ -20,7 +20,7 @@ export function SectionRail({
       </div>
       <nav aria-label="Sections" className="grid gap-1">
         {sections
-          .filter((item) => item.id !== "users" || isAdmin)
+          .filter(item => visibleSections.includes(item.id))
           .map(({ id, label, href, icon: Icon }) => {
             const active = current === id;
             const style =

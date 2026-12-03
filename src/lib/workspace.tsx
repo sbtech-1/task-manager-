@@ -11,13 +11,16 @@ import {
 import { api, type Workspace } from "./api";
 import type { Role, Task, User } from "@/types";
 import { LoadingSkeleton } from "@/components/common/LoadingSkeleton";
-import { demoIds, readDemoRole, saveDemoRole } from "./demoRole";
+import { assignedRole, sessionEmployeeKey, type AccessRole, type Permission } from "./access";
+import { onboardingOpener } from "./onboardingWindow";
+import Link from "next/link";
 const key = ["workspace"];
 const Context = createContext<{
   data: Workspace;
   user: User;
   role: Role;
-  setRole: (value: Role) => void;
+  accessRole?: AccessRole;
+  can: (permission: Permission) => boolean;
   run: (request: () => Promise<Workspace>, onSaved?: () => void) => void;
   pending: boolean;
   error: string;
@@ -47,7 +50,10 @@ export function ScopedTasks({
   );
 }
 function WorkspaceQuery({ children }: { children: ReactNode }) {
-  const [role, setRole] = useState<Role>(readDemoRole);
+  const [employeeSession] = useState(() => {
+    if (typeof window === "undefined") return null;
+    return (onboardingOpener()?.sessionStorage ?? window.sessionStorage).getItem(sessionEmployeeKey);
+  });
   const query = useQuery({
     queryKey: key,
     queryFn: api.read,
@@ -73,19 +79,36 @@ function WorkspaceQuery({ children }: { children: ReactNode }) {
         </button>
       </div>
     );
-  const user =
-    query.data.users.find((user) => user.id === demoIds[role]) ??
-    query.data.users[0];
+  const user = query.data.users.find(user => user.id === employeeSession && user.status === "Active" && !user.accountLocked);
+  if (!user) return (
+    <main className="grid min-h-dvh place-items-center p-6">
+      <div className="surface space-y-4 p-8">
+        <h1>Sign in to continue</h1>
+        <Link className="button primary" href="/login">Employee sign in</Link>
+      </div>
+    </main>
+  );
+  const accessRole = assignedRole(user, query.data.accessRoles);
+  const can = (permission: Permission) => accessRole?.permissions.includes(permission) ?? false;
+  const fullWorkspace = accessRole?.id === "Admin";
+  const tasks = fullWorkspace ? query.data.tasks : query.data.tasks.filter(task =>
+    task.assigneeIds.includes(user.id) || task.sharedWith.includes(user.id) || task.creatorId === user.id,
+  );
+  const projects = fullWorkspace ? query.data.projects : query.data.projects.filter(project =>
+    tasks.some(task => task.projectId === project.id),
+  );
+  const clients = fullWorkspace ? query.data.clients : query.data.clients.filter(client =>
+    client.accountManagerId === user.id || projects.some(project => project.clientId === client.id) ||
+    tasks.some(task => task.clientId === client.id || client.tasks.includes(task.id)),
+  );
   return (
     <Context.Provider
       value={{
-        data: query.data,
+        data: { ...query.data, tasks, projects, clients },
         user,
-        role,
-        setRole: (value) => {
-          saveDemoRole(value);
-          setRole(value);
-        },
+        role: accessRole?.id === "Admin" ? "Admin" : accessRole?.id === "Manager" ? "Manager" : "User",
+        accessRole,
+        can,
         run: (request, onSaved) =>
           mutation.mutate(request, { onSuccess: onSaved }),
         pending: mutation.isPending,

@@ -1,7 +1,8 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { usePathname } from "next/navigation";
-import { sectionFor, sectionById } from "@/lib/sections";
+import Link from "next/link";
+import { sectionFor, sectionById, sections, sectionPermissions } from "@/lib/sections";
 import { useTabsStore } from "@/lib/useTabsStore";
 import { SectionRail } from "./SectionRail";
 import { SectionSidebar } from "./SectionSidebar";
@@ -16,7 +17,10 @@ function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const section = sectionFor(path);
   const [open, setOpen] = useState(false);
-  const { role, error } = useWorkspace();
+  const { can, error } = useWorkspace();
+  const visibleSections = sections.filter(item => sectionPermissions[item.id].some(can)).map(item => item.id);
+  const taskRoute = path.startsWith("/tasks/") || path === "/my-tasks" || path.endsWith("/my-tasks");
+  const allowed = taskRoute ? can("Tasks:View") : visibleSections.includes(section);
   const activeId = useTabsStore((state) => state.activeId);
   const close = () => setOpen(false);
   return (
@@ -43,10 +47,10 @@ function Shell({ children }: { children: ReactNode }) {
       >
         <SectionRail
           current={section}
-          isAdmin={role === "Admin"}
+          visibleSections={visibleSections}
           onNavigate={close}
         />
-        <SectionSidebar section={section} path={path} onClose={close} />
+        {allowed && <SectionSidebar section={section} path={path} onClose={close} />}
       </div>
       <div className="min-w-0">
         <div className="sticky top-0 z-20">
@@ -76,7 +80,13 @@ function Shell({ children }: { children: ReactNode }) {
                 {error}
               </p>
             )}
-            {children}
+            {allowed ? children : (
+              <div className="surface space-y-3 p-6">
+                <h1>Access unavailable</h1>
+                <p className="text-sm text-muted">Your role does not have access to this page.</p>
+                {visibleSections.includes("home") && <Link className="button" href="/home">Back to Home</Link>}
+              </div>
+            )}
           </div>
         </main>
       </div>

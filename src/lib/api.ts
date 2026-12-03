@@ -1,3 +1,4 @@
+import { assignedRole, demoPasswordDigest, employeeId, initialRoles, demoEmployeePassword, sessionEmployeeKey, type AccessRole, type Permission } from "./access";
 import { users } from "@/mock/users";
 import { clients } from "@/mock/clients";
 import { projects } from "@/mock/projects";
@@ -129,6 +130,8 @@ const departmentNotices: Notification[] = [
   },
 ];
 const db = {
+  accessRoles: structuredClone(initialRoles),
+  employeePasswords: {} as Record<string, string>,
   users: [...users],
   clients: structuredClone(clients),
   projects,
@@ -187,7 +190,7 @@ function migrateOnboarding() {
     }
   }
 }
-export type Workspace = typeof db & {
+export type Workspace = Omit<typeof db, "employeePasswords"> & {
   renewals: ReturnType<typeof mockRenewals>;
 };
 const storageKey = "sb-mock-workspace-v2";
@@ -219,7 +222,9 @@ function snapshot() {
       // Continue with the in-memory workspace if storage is full or blocked.
     }
   }
-  return { ...structuredClone(db), renewals: mockRenewals(clients) };
+  const { employeePasswords, ...workspace } = db;
+  void employeePasswords;
+  return { ...structuredClone(workspace), renewals: mockRenewals(clients) };
 }
 const now = () => new Date().toISOString();
 function findTask(id: string) {
@@ -257,7 +262,59 @@ function notify(
   });
 }
 // TODO: Replace the in-memory adapter with the authenticated workspace API.
+function requirePermission(permission: Permission) {
+  restore();
+  const id = (onboardingOpener()?.sessionStorage ?? window.sessionStorage).getItem(sessionEmployeeKey);
+  const actor = db.users.find(user => user.id === id && user.status === "Active" && !user.accountLocked);
+  if (!actor || !assignedRole(actor, db.accessRoles)?.permissions.includes(permission)) {
+    throw new Error("Your role does not allow this action.");
+  }
+  return actor;
+}
+
 export const api = {
+  async signInEmployee(id: string, password: string) {
+    restore();
+    const employee = db.users.find(user => employeeId(user) === id.trim().toUpperCase());
+    if (!employee) throw new Error("That ID or password doesn't match. Check and try again.");
+    const digest = db.employeePasswords[employee.id];
+    const validPassword = digest ? digest === await demoPasswordDigest(password) : users.some(user => user.id === employee.id) && password === demoEmployeePassword(employeeId(employee));
+    if (!validPassword) throw new Error("That ID or password doesn't match. Check and try again.");
+    if (employee.accountLocked) throw new Error("This account is locked. Contact your administrator.");
+    if (employee.status !== "Active") throw new Error("This account is inactive. Contact your administrator.");
+    window.sessionStorage.setItem(sessionEmployeeKey, employee.id);
+    return { id: employeeId(employee), role: assignedRole(employee, db.accessRoles) };
+  },
+  async saveEmployee(id: string | undefined, input: Pick<User, "name" | "email" | "mobile" | "departments" | "joiningDate" | "status" | "accessRoleId">, password: string) {
+    const actor = requirePermission(id ? "Employees:Edit" : "Employees:Create");
+    const existing = db.users.find(user => user.id === id);
+    if (id && !existing) throw new Error("Employee could not be found.");
+    if (!existing || input.accessRoleId !== (existing.accessRoleId ?? existing.role)) requirePermission("Employees:Assign");
+    if (!input.name.trim() || !input.email.trim() || !db.accessRoles.some(role => role.id === input.accessRoleId)) throw new Error("Enter a name, email and valid role.");
+    if (db.users.some(user => user.id !== id && user.email.toLowerCase() === input.email.trim().toLowerCase())) throw new Error("That email is already assigned.");
+    if (existing?.id === actor.id && (input.status !== "Active" || input.accessRoleId !== (actor.accessRoleId ?? actor.role))) throw new Error("Another authorized employee must change your own access.");
+    if ((!existing || password) && password.length < 8) throw new Error("Enter a demo password with at least 8 characters.");
+    const passwordDigest = password ? await demoPasswordDigest(password) : undefined;
+    const nextNumber = Math.max(0, ...db.users.map(user => Number(employeeId(user).slice(3)) || 0)) + 1;
+    const employee = existing ?? { id: crypto.randomUUID(), employeeId: `EMP${String(nextNumber).padStart(3, "0")}`, role: "User" as const, invitedDate: now() };
+    const updated: User = { ...employee, ...input, name: input.name.trim(), email: input.email.trim() };
+    if (existing) Object.assign(existing, updated);
+    else db.users.push(updated);
+    if (passwordDigest) db.employeePasswords[updated.id] = passwordDigest;
+    return snapshot();
+  },
+  async saveAccessRole(input: AccessRole) {
+    const actor = requirePermission(input.id ? "Roles & Permissions:Edit" : "Roles & Permissions:Create");
+    const name = input.name.trim();
+    if (!name) throw new Error("Enter a role name.");
+    if (db.accessRoles.some(role => role.id !== input.id && role.name.toLowerCase() === name.toLowerCase())) throw new Error("That role name already exists.");
+    if (input.id === (actor.accessRoleId ?? actor.role) && !["Roles & Permissions:View", "Roles & Permissions:Edit"].every(permission => input.permissions.includes(permission as Permission))) throw new Error("Keep permission to view and edit your current role.");
+    const existing = db.accessRoles.find(role => role.id === input.id);
+    if (input.id && !existing) throw new Error("Role could not be found.");
+    if (existing) Object.assign(existing, { ...input, name });
+    else db.accessRoles.push({ ...input, id: crypto.randomUUID(), name });
+    return snapshot();
+  },
   async setClientDocument(
     id: string,
     key: DocumentId,
@@ -290,6 +347,7 @@ export const api = {
   ) {
     const opener = onboardingOpener();
     if (opener) restore(true);
+    requirePermission("Onboarding:Create");
     if (
       db.clients.some(
         (client) => client.name.toLowerCase() === input.name.toLowerCase(),

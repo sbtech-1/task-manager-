@@ -9,7 +9,12 @@ export interface User {
   role: Role;
   managerId?: string;
   departments: Department[];
-  status: "Active" | "Invited";
+  status: "Active" | "Invited" | "Inactive";
+  accountLocked?: boolean;
+  employeeId?: string;
+  accessRoleId?: string;
+  mobile?: string;
+  joiningDate?: string;
   lastActivity?: string;
   invitedBy?: string;
   invitedDate: string;
