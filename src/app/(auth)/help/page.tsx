@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Mail, MapPin, Phone } from "lucide-react";
 import { AuthShell } from "@/components/auth/AuthShell";
 import { HelpAccordion } from "@/components/auth/HelpAccordion";
 import { HelpContact } from "@/components/auth/HelpContact";
@@ -52,6 +53,14 @@ export default function HelpPage() {
           ]} />
         </div>
         <HelpContact supportEmail={process.env.NEXT_PUBLIC_SUPPORT_EMAIL} />
+        <section className="help-public-support" aria-labelledby="customer-support-heading">
+          <h2 id="customer-support-heading">Customer support</h2>
+          <address>
+            <a href="tel:+918929596603"><Phone size={15} aria-hidden="true" />+91 89295 96603</a>
+            <a href="mailto:info@sellersbuddy.in"><Mail size={15} aria-hidden="true" />info@sellersbuddy.in</a>
+            <span><MapPin size={15} aria-hidden="true" />A-81, Sector 4, Noida, Uttar Pradesh 201301</span>
+          </address>
+        </section>
       </section>
     </AuthShell>
   );

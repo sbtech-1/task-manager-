@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Instagram, Linkedin } from "lucide-react";
 import { HelpLink } from "./HelpLink";
 import type { ReactNode } from "react";
 import { DemoCredentials } from "./DemoCredentials";
@@ -26,7 +26,19 @@ export function AuthShell({ children, name, help = false }: { children: ReactNod
             {!help && process.env.NEXT_PUBLIC_SHOW_DEMO === "true" && " · Preview build"}
             {!help && process.env.NEXT_PUBLIC_STATUS_URL && <> · <a href={process.env.NEXT_PUBLIC_STATUS_URL}>Status</a></>}
           </p>
-          {!help && <ThemePreference />}
+          <div className="auth-footer-actions">
+            <nav className="auth-social" aria-label={`${name} social profiles`}>
+              <a href="https://www.instagram.com/sellersbuddy.in/" target="_blank" rel="noopener noreferrer"
+                aria-label="Sellers Buddy on Instagram (opens in a new tab)" title="Instagram">
+                <Instagram size={16} aria-hidden="true" />
+              </a>
+              <a href="https://www.linkedin.com/company/sellers-buddy/home/" target="_blank" rel="noopener noreferrer"
+                aria-label="Sellers Buddy on LinkedIn (opens in a new tab)" title="LinkedIn">
+                <Linkedin size={16} aria-hidden="true" />
+              </a>
+            </nav>
+            {!help && <ThemePreference />}
+          </div>
         </footer>
       </section>
     </main>
