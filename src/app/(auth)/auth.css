@@ -23,7 +23,6 @@
   --auth-validation-icon: light-dark(#16835e, #d08a63);
   --auth-photo-brightness: 1;
   --auth-photo-ink: #fff;
-  --auth-photo-logo: #0b1220;
   --auth-photo-caption: rgb(255 255 255 / 72%);
   --auth-photo-headline-secondary: rgb(255 255 255 / 65%);
   --auth-photo-rule: rgb(255 255 255 / 35%);
@@ -82,11 +81,20 @@ html[data-theme="dark"] .auth-shell { color-scheme: dark; --auth-photo-brightnes
   display: inline-flex;
   align-self: flex-start;
   max-width: 100%;
-  padding: 6px 10px;
-  border-radius: 10px;
-  background: var(--auth-photo-ink);
 }
-.auth-brand-logo { width: clamp(168px, 19vw, 228px); height: auto; }
+.auth-brand-wordmark {
+  display: block;
+  width: clamp(190px, 22vw, 284px);
+  max-width: 100%;
+  aspect-ratio: 790 / 84;
+  overflow: hidden;
+}
+.auth-brand-logo {
+  display: block;
+  width: 100%;
+  height: auto;
+  transform: translateY(-16%);
+}
 .auth-hero-content { display: none; width: min(100%, 560px); }
 .auth-hero h2, .auth-login h1 {
   font-family: var(--auth-heading-font), "Inter Variable", sans-serif;

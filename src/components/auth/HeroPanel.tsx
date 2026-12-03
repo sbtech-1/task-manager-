@@ -30,13 +30,15 @@ export function HeroPanel({ name }: { name: string }) {
         rel="noopener noreferrer"
         aria-label={`${name} website (opens in a new tab)`}
       >
-        <Image src={sellersBuddyLogo} alt={name} unoptimized className="auth-brand-logo" />
+        <span className="auth-brand-wordmark">
+          <Image src={sellersBuddyLogo} alt={name} unoptimized className="auth-brand-logo" />
+        </span>
       </a>
       <div className="auth-hero-content">
         <h2>
-            <span>Know who owns every</span>{" "}
-            <span>client, project and task.</span>
-          </h2>
+          <span>Know who owns every</span>{" "}
+          <span>client, project and task.</span>
+        </h2>
         <div className="auth-workflow">
           <ol aria-label="Client workflow">
             {workflow.map(stage => <li key={stage}>{stage}</li>)}

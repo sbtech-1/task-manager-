@@ -23,7 +23,7 @@ type Fields = z.infer<typeof schema>;
 
 export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean; timedOut?: boolean }) {
   const router = useRouter();
-  const { register, handleSubmit, resetField, setValue, watch, setFocus, formState: { errors, isSubmitting, touchedFields, submitCount } } = useForm<Fields>({
+  const { register, handleSubmit, resetField, setValue, watch, setFocus, formState: { errors, isSubmitting, dirtyFields, touchedFields, submitCount } } = useForm<Fields>({
     resolver: zodResolver(schema),
     mode: "onBlur",
     reValidateMode: "onBlur",
@@ -36,8 +36,8 @@ export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean
   const employee = register("employeeId");
   const password = register("password");
   const validId = employeeFormat.test(watch("employeeId"));
-  const idError = touchedFields.employeeId || submitCount > 0 ? errors.employeeId?.message : undefined;
-  const passwordError = touchedFields.password || submitCount > 0 ? errors.password?.message : undefined;
+  const idError = submitCount > 0 || (touchedFields.employeeId && dirtyFields.employeeId) ? errors.employeeId?.message : undefined;
+  const passwordError = submitCount > 0 || (touchedFields.password && dirtyFields.password) ? errors.password?.message : undefined;
 
   useEffect(() => {
     if (reset) return;
