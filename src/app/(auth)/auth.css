@@ -78,8 +78,15 @@ html[data-theme="dark"] .auth-shell { color-scheme: dark; --auth-photo-brightnes
     linear-gradient(to bottom, var(--auth-photo-top-scrim), transparent 28%),
     linear-gradient(to top, var(--auth-photo-bottom-scrim), transparent 55%);
 }
-.auth-brand { display: flex; align-items: center; gap: .65rem; font-size: 15px; font-weight: 600; }
-.auth-brand > svg { color: var(--auth-photo-logo); background: var(--auth-photo-ink); border-radius: 11px; }
+.auth-brand {
+  display: inline-flex;
+  align-self: flex-start;
+  max-width: 100%;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--auth-photo-ink);
+}
+.auth-brand-logo { width: clamp(168px, 19vw, 228px); height: auto; }
 .auth-hero-content { display: none; width: min(100%, 560px); }
 .auth-hero h2, .auth-login h1 {
   font-family: var(--auth-heading-font), "Inter Variable", sans-serif;

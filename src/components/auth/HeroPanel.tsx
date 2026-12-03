@@ -2,8 +2,8 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { BrandMark } from "@/components/layout/Brand";
 import workspacePhoto from "../../../public/login-workspace.webp";
+import sellersBuddyLogo from "../../../public/sellers-buddy-logo.webp";
 
 const workflow = ["Lead", "Follow-up", "Onboarding", "Billing", "Activation", "Projects", "Tasks", "Delivery"];
 
@@ -23,7 +23,15 @@ export function HeroPanel({ name }: { name: string }) {
         data-loaded={photoLoaded}
         onLoad={() => setPhotoLoaded(true)}
       />
-      <div className="auth-brand"><BrandMark size={38} />{name}</div>
+      <a
+        className="auth-brand"
+        href="https://sellersbuddy.in/"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label={`${name} website (opens in a new tab)`}
+      >
+        <Image src={sellersBuddyLogo} alt={name} unoptimized className="auth-brand-logo" />
+      </a>
       <div className="auth-hero-content">
         <h2>
             <span>Know who owns every</span>{" "}
