@@ -40,13 +40,9 @@
 }
 
 .auth-shell-signin {
-  background: light-dark(#eae5dc, #080b10);
-}
-.auth-shell-signin .auth-signin {
-  border: 1px solid light-dark(rgb(15 23 42 / 6%), rgb(255 255 255 / 6%));
-  border-radius: 1.25rem;
-  background: light-dark(#fffefc, #0e1116);
-  overflow: hidden;
+  --auth-bg: light-dark(#f3eee6, #0e1116);
+  --auth-footer-ink: light-dark(#5f6673, #9aa3b0);
+  --auth-photo-headline-secondary: rgb(255 255 255 / 65%);
 }
 
 html[data-theme="light"] .auth-shell { color-scheme: light; }
@@ -127,6 +123,11 @@ html[data-theme="dark"] .auth-shell { color-scheme: dark; --auth-photo-brightnes
   text-wrap: balance;
 }
 .auth-hero h2 span { display: block; }
+.auth-shell-signin .auth-hero-content { width: min(100%, 40rem); }
+.auth-shell-signin .auth-hero h2 { font-size: clamp(2.5rem, 2.9vw, 4rem); }
+@media (min-width: 1920px) {
+  .auth-shell-signin .auth-hero h2 span { white-space: nowrap; }
+}
 .auth-hero h2 span:last-child { color: var(--auth-photo-headline-secondary); }
 .auth-workflow {
   color: var(--auth-photo-caption);
@@ -532,7 +533,6 @@ html[data-theme="dark"] .auth-shell { color-scheme: dark; --auth-photo-brightnes
 @media (min-width: 64rem) {
   .auth-shell { grid-template-columns: minmax(0, 55fr) minmax(0, 45fr); grid-template-rows: minmax(0, 1fr); }
   .auth-hero { height: auto; padding: 2rem 2.5rem 2.5rem; border-radius: 1.5rem; }
-  .auth-shell-signin .auth-signin { border-radius: 1.5rem; }
   .auth-hero-content { display: block; }
   .auth-signin { padding: 1.5rem; }
   .auth-form-position { padding-bottom: 4vh; }
@@ -540,7 +540,6 @@ html[data-theme="dark"] .auth-shell { color-scheme: dark; --auth-photo-brightnes
 @media (max-width: 63.999rem) {
   .auth-input-wrap > input { font-size: 1rem; }
   .auth-signin { padding-inline: 0.5rem; }
-  .auth-shell-signin .auth-signin { padding: 1rem 1.25rem 1.25rem; }
 }
 @media (min-width: 2560px) {
   html:has(.auth-shell-signin) { font-size: 125%; }
