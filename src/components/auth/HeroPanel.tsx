@@ -17,7 +17,7 @@ export function HeroPanel({ name }: { name: string }) {
         fill
         priority
         sizes="55vw"
-        quality={80}
+        quality={82}
         placeholder="blur"
         className="auth-hero-photo"
         data-loaded={photoLoaded}
@@ -31,7 +31,7 @@ export function HeroPanel({ name }: { name: string }) {
         aria-label={`${name} website (opens in a new tab)`}
       >
         <span className="auth-brand-wordmark">
-          <Image src={sellersBuddyLogo} alt={name} unoptimized className="auth-brand-logo" />
+          <Image src={sellersBuddyLogo} alt={name} width={790} height={172} unoptimized className="auth-brand-logo" />
         </span>
       </a>
       <div className="auth-hero-content">
