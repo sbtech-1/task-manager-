@@ -25,7 +25,7 @@ export function WorkspaceSearch() {
     : [];
   return (
     <div
-      className="relative max-w-sm"
+      className="relative"
       onKeyDown={(event) => {
         if (event.key === "Escape") setValue("");
       }}
@@ -33,19 +33,19 @@ export function WorkspaceSearch() {
         if (!event.currentTarget.contains(event.relatedTarget)) setValue("");
       }}
     >
-      <label className="flex items-center gap-2 text-muted">
-        <Search size={21} className="shrink-0" />
+      <label className="relative flex items-center text-muted">
+        <Search size={17} className="pointer-events-none absolute left-3 shrink-0" aria-hidden="true" />
         <input
           type="search"
           aria-label="Search clients and tasks"
           placeholder="Search workspace"
           value={value}
           onChange={(event) => setValue(event.target.value)}
-          className="min-w-0 flex-1 border-transparent bg-canvas"
+          className="h-10 w-full min-w-0 rounded-xl border-line bg-canvas !pl-9 text-sm"
         />
       </label>
       {term && (
-        <ul className="surface absolute shadow-lg inset-x-0 top-full z-30 mt-2 min-w-48 p-2 text-sm">
+        <ul className="surface absolute inset-x-0 top-full z-30 mt-2 min-w-0 p-2 text-sm shadow-lg">
           {results.length ? (
             results.map((item) => (
               <li key={item.href}>
@@ -55,7 +55,7 @@ export function WorkspaceSearch() {
                   label={item.type === "Client" ? item.title : undefined}
                   onNavigate={() => setValue("")}
                 >
-                  <span>{item.title}</span>
+                  <span className="min-w-0 truncate">{item.title}</span>
                   <span className="text-xs text-muted">{item.type}</span>
                 </WorkspaceLink>
               </li>

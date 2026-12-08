@@ -8,6 +8,7 @@ import {
   useQuery,
   useQueryClient,
 } from "@tanstack/react-query";
+import { serverAccessEnabled } from "./serverAccess";
 import { api, type Workspace } from "./api";
 import type { Role, Task, User } from "@/types";
 import { LoadingSkeleton } from "@/components/common/LoadingSkeleton";
@@ -57,7 +58,8 @@ function WorkspaceQuery({ children }: { children: ReactNode }) {
   const query = useQuery({
     queryKey: key,
     queryFn: api.read,
-    staleTime: Infinity,
+    staleTime: serverAccessEnabled ? 0 : Infinity,
+    refetchInterval: serverAccessEnabled ? 30_000 : false,
   });
   const client = useQueryClient();
   useEffect(() => {
@@ -79,7 +81,7 @@ function WorkspaceQuery({ children }: { children: ReactNode }) {
         </button>
       </div>
     );
-  const user = query.data.users.find(user => user.id === employeeSession && user.status === "Active" && !user.accountLocked);
+  const user = query.data.users.find(user => user.id === (serverAccessEnabled ? query.data.userId : employeeSession) && user.status === "Active" && !user.accountLocked);
   if (!user) return (
     <main className="grid min-h-dvh place-items-center p-6">
       <div className="surface space-y-4 p-8">

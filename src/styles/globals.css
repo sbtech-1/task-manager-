@@ -62,3 +62,21 @@
 @media (prefers-reduced-motion:reduce) {
  *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; }
 }
+
+@media print {
+  body:has([data-print-invoice]) > :not(:has([data-print-invoice])) { display: none !important; }
+  [role="dialog"]:has([data-print-invoice]) {
+    position: static !important;
+    inset: auto !important;
+    transform: none !important;
+    translate: none !important;
+    width: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    box-shadow: none !important;
+    background: white !important;
+    color: black !important;
+  }
+  [role="dialog"]:has([data-print-invoice]) > :not([data-print-invoice]) { display: none !important; }
+}

@@ -1,5 +1,7 @@
 "use client";
+import { Building2, Download, Wallet } from "lucide-react";
 import { useState, type ReactNode } from "react";
+import { serverAccessEnabled } from "@/lib/serverAccess";
 import { useWorkspace } from "@/lib/workspace";
 import { displayDate } from "@/lib/dates";
 import { openTaskCount } from "@/lib/onboarding";
@@ -12,7 +14,6 @@ import { OnboardingProgress } from "./OnboardingProgress";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { WorkspaceLink } from "@/components/layout/WorkspaceLink";
 import { Avatar } from "@/components/common/Avatar";
-import { EmptyState } from "@/components/common/EmptyState";
 import { ClientFilters, emptyClientFilters } from "./ClientFilters";
 import { ClientStatusBadge } from "./ClientStatusBadge";
 export function ClientDirectory({
@@ -44,23 +45,33 @@ export function ClientDirectory({
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   return (
     <>
-      <PageHeader
-        title={billing ? "Clients" : "Client Onboarding"}
-        description={
-          billing
-            ? "Register clients and manage their service bundles."
-            : "Track every client from first setup to marketplace launch."
-        }
-      >
-        {children}
-      </PageHeader>
-      <section className="min-w-0 border-y border-line bg-paper">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line p-3">
-          <h2>Client directory</h2>
-          <span className="chip" aria-live="polite">
-            {clients.length} {clients.length === 1 ? "client" : "clients"}
-          </span>
+      {billing ? (
+        <header className="mb-6 flex flex-wrap items-end justify-between gap-5 rounded-[1.5rem] bg-[#142039] px-6 py-7 text-white sm:px-8">
+          <div className="min-w-0">
+            <div className="mb-3 flex items-center gap-2 text-sm font-medium text-[#f0ac89]">
+              <Wallet size={17} aria-hidden="true" />
+              Billing &amp; Activation
+            </div>
+            <h1 className="text-3xl font-semibold tracking-tight !text-white sm:text-4xl">Clients</h1>
+            <p className="mt-2 text-sm text-slate-200">Register clients and manage their service bundles.</p>
+          </div>
+          {children && <div className="shrink-0">{children}</div>}
+        </header>
+      ) : (
+        <PageHeader title="Client Onboarding" description="Track every client from first setup to marketplace launch.">
+          {children}
+        </PageHeader>
+      )}
+      <section className="min-w-0 overflow-hidden rounded-[1.25rem] border border-line bg-paper">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-4">
+          <div className="flex flex-wrap items-center gap-3">
+            <h2 className="text-base font-semibold">Client directory</h2>
+            <span className="chip" aria-live="polite">
+              {clients.length} {clients.length === 1 ? "client" : "clients"}
+            </span>
+          </div>
           <Button
+            className="gap-2"
             disabled={!clients.length}
             onClick={() =>
               exportCsv("sellers-buddy-clients.csv", [
@@ -92,7 +103,7 @@ export function ClientDirectory({
               ])
             }
           >
-            Export CSV
+            <Download size={16} aria-hidden="true" /> Export CSV
           </Button>
         </div>
         <ClientFilters
@@ -107,7 +118,7 @@ export function ClientDirectory({
             aria-label="Client directory table"
           >
             <table className="w-full text-sm">
-              <thead>
+              <thead className="bg-canvas">
                 <tr>
                   {[
                     "Client",
@@ -147,7 +158,7 @@ export function ClientDirectory({
                     >
                       <td className="min-w-44">
                         <WorkspaceLink
-                          href={"/clients/" + client.id}
+                          href={(billing && serverAccessEnabled ? "/billing/clients/" : "/clients/") + client.id}
                           label={client.name}
                           className="inline-flex font-semibold hover:underline"
                         >
@@ -195,16 +206,16 @@ export function ClientDirectory({
             </table>
           </div>
         ) : (
-          <EmptyState
-            title={
-              data.clients.length ? "No matching clients" : "No clients yet"
-            }
-            description={
-              data.clients.length
-                ? "Clear your filters or add a client."
-                : "Clients added in Billing & Activation will appear here."
-            }
-          />
+          <div className="grid justify-items-center gap-2 px-5 py-10 text-center">
+            <span className="mb-1 grid size-12 place-items-center rounded-xl bg-[#f6ebe4] text-[#8f4a2e]">
+              <Building2 size={23} strokeWidth={1.65} aria-hidden="true" />
+            </span>
+            <h3 className="font-semibold">{data.clients.length ? "No matching clients" : "No clients yet"}</h3>
+            <p className="text-sm text-muted">
+              {data.clients.length ? "Clear your filters to see more clients." : "Client records will appear in this directory."}
+            </p>
+            {data.clients.length > 0 && <Button className="mt-2" onClick={() => setFilters(emptyClientFilters)}>Clear filters</Button>}
+          </div>
         )}
       </section>
     </>

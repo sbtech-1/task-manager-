@@ -1,11 +1,14 @@
+import { CalendarDays } from "lucide-react";
 import type { UpcomingEntry } from "@/lib/today";
 import { displayDate } from "@/lib/dates";
 import { WorkspaceLink } from "@/components/layout/WorkspaceLink";
-import { EmptyState } from "@/components/common/EmptyState";
 export function UpcomingList({ entries }: { entries: UpcomingEntry[] }) {
   return (
-    <section className="dashboard-section">
-      <h2>Coming up this week</h2>
+    <section className="min-w-0 rounded-[1.25rem] border border-line bg-paper px-5 py-5 sm:px-6">
+      <div className="flex items-center gap-3">
+        <span className="grid size-9 place-items-center rounded-lg bg-[#eaf0f8] text-[#294e78]"><CalendarDays size={18} aria-hidden="true" /></span>
+        <h2 className="text-base font-semibold">Coming up this week</h2>
+      </div>
       {entries.length ? (
         <ul
           className="mt-2 max-h-80 divide-y divide-line overflow-auto"
@@ -43,10 +46,9 @@ export function UpcomingList({ entries }: { entries: UpcomingEntry[] }) {
           ))}
         </ul>
       ) : (
-        <EmptyState
-          title="No upcoming dates"
-          description="No work is scheduled in the next seven days."
-        />
+        <div className="mt-4 rounded-xl bg-canvas px-4 py-5">
+          <p className="text-sm font-medium text-ink">No work scheduled in the next seven days.</p>
+        </div>
       )}
     </section>
   );

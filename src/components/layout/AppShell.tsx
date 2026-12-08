@@ -1,6 +1,6 @@
 "use client";
-import { useState, type ReactNode } from "react";
-import { usePathname } from "next/navigation";
+import { Suspense, useState, type ReactNode } from "react";
+import { usePathname, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { sectionFor, sectionById, sections, sectionPermissions } from "@/lib/sections";
 import { useTabsStore } from "@/lib/useTabsStore";
@@ -15,6 +15,7 @@ import { CommandPalette } from "./CommandPalette";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
 function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
+  const focused = useSearchParams().get("view") === "focused";
   const section = sectionFor(path);
   const [open, setOpen] = useState(false);
   const { can, error } = useWorkspace();
@@ -23,6 +24,29 @@ function Shell({ children }: { children: ReactNode }) {
   const allowed = taskRoute ? can("Tasks:View") : visibleSections.includes(section);
   const activeId = useTabsStore((state) => state.activeId);
   const close = () => setOpen(false);
+  const panel = (
+    <>
+      {error && (
+        <p
+          className="mb-4 rounded-md bg-overdue/10 p-3 text-sm text-overdue"
+          role="alert"
+        >
+          {error}
+        </p>
+      )}
+      {allowed ? children : (
+        <div className="surface space-y-3 p-6">
+          <h1>Access unavailable</h1>
+          <p className="text-sm text-muted">Your role does not have access to this page.</p>
+          {visibleSections.includes("home") && <Link className="button" href="/home">Back to Home</Link>}
+        </div>
+      )}
+    </>
+  );
+  if (focused) {
+    return <main className="min-h-dvh bg-[#f7f4ef]"><div className="mx-auto max-w-[1550px] p-4 md:p-6 xl:p-8">{panel}</div></main>;
+  }
+
   return (
     <div
       className="min-h-screen md:grid md:grid-cols-[16.75rem_minmax(0,1fr)]"
@@ -52,12 +76,13 @@ function Shell({ children }: { children: ReactNode }) {
         />
         {allowed && <SectionSidebar section={section} path={path} onClose={close} />}
       </div>
-      <div className="min-w-0">
+      <div className="min-w-0 bg-[#f7f4ef]">
         <div className="sticky top-0 z-20">
           <Topbar
             open={open}
             toggle={() => setOpen(!open)}
             breadcrumb={sectionById(section).label}
+            sectionIcon={sectionById(section).icon}
             search={<WorkspaceSearch />}
             actions={<CommandPalette />}
             notifications={<NotificationBell />}
@@ -72,21 +97,7 @@ function Shell({ children }: { children: ReactNode }) {
             aria-labelledby={activeId ? "workspace-tab-" + activeId : undefined}
             tabIndex={0}
           >
-            {error && (
-              <p
-                className="mb-4 rounded-md bg-overdue/10 p-3 text-sm text-overdue"
-                role="alert"
-              >
-                {error}
-              </p>
-            )}
-            {allowed ? children : (
-              <div className="surface space-y-3 p-6">
-                <h1>Access unavailable</h1>
-                <p className="text-sm text-muted">Your role does not have access to this page.</p>
-                {visibleSections.includes("home") && <Link className="button" href="/home">Back to Home</Link>}
-              </div>
-            )}
+            {panel}
           </div>
         </main>
       </div>
@@ -96,7 +107,9 @@ function Shell({ children }: { children: ReactNode }) {
 export function AppShell({ children }: { children: ReactNode }) {
   return (
     <WorkspaceProvider>
-      <Shell>{children}</Shell>
+      <Suspense fallback={<div role="status" className="p-6">Loading workspace…</div>}>
+        <Shell>{children}</Shell>
+      </Suspense>
     </WorkspaceProvider>
   );
 }

@@ -1,3 +1,4 @@
+import { accessRequest, serverAccessEnabled } from "./serverAccess";
 import { assignedRole, demoPasswordDigest, employeeId, initialRoles, demoEmployeePassword, sessionEmployeeKey, type AccessRole, type Permission } from "./access";
 import { users } from "@/mock/users";
 import { clients } from "@/mock/clients";
@@ -192,7 +193,14 @@ function migrateOnboarding() {
 }
 export type Workspace = Omit<typeof db, "employeePasswords"> & {
   renewals: ReturnType<typeof mockRenewals>;
+  userId?: string;
 };
+type AccessDirectory = Pick<Workspace, "users" | "accessRoles" | "userId">;
+const serverWorkspace = (directory: AccessDirectory | null, clients: Client[] = []): Workspace => ({
+  users: directory?.users ?? [], accessRoles: directory?.accessRoles ?? [], userId: directory?.userId,
+  clients, projects: [], tasks: [], activity: [], notifications: [], clientNotices: [], clientActivity: [], renewals: [],
+});
+
 const storageKey = "sb-mock-workspace-v2";
 let restored = false;
 function restore(force = false) {
@@ -273,7 +281,15 @@ function requirePermission(permission: Permission) {
 }
 
 export const api = {
+  async signOut() {
+    if (serverAccessEnabled) await accessRequest("/api/auth/session", "DELETE");
+    window.sessionStorage.removeItem(sessionEmployeeKey);
+  },
   async signInEmployee(id: string, password: string) {
+    if (serverAccessEnabled) {
+      const session = await accessRequest<{ employeeId: string; role: AccessRole }>("/api/auth/session", "POST", { employeeId: id, password });
+      return { id: session.employeeId, role: session.role };
+    }
     restore();
     const employee = db.users.find(user => employeeId(user) === id.trim().toUpperCase());
     if (!employee) throw new Error("That ID or password doesn't match. Check and try again.");
@@ -286,6 +302,10 @@ export const api = {
     return { id: employeeId(employee), role: assignedRole(employee, db.accessRoles) };
   },
   async saveEmployee(id: string | undefined, input: Pick<User, "name" | "email" | "mobile" | "departments" | "joiningDate" | "status" | "accessRoleId">, password: string) {
+    if (serverAccessEnabled) {
+      await accessRequest("/api/access", "POST", { ...input, kind: "employee", id, password });
+      return this.read();
+    }
     const actor = requirePermission(id ? "Employees:Edit" : "Employees:Create");
     const existing = db.users.find(user => user.id === id);
     if (id && !existing) throw new Error("Employee could not be found.");
@@ -304,6 +324,10 @@ export const api = {
     return snapshot();
   },
   async saveAccessRole(input: AccessRole) {
+    if (serverAccessEnabled) {
+      await accessRequest("/api/access", "POST", { ...input, kind: "role" });
+      return this.read();
+    }
     const actor = requirePermission(input.id ? "Roles & Permissions:Edit" : "Roles & Permissions:Create");
     const name = input.name.trim();
     if (!name) throw new Error("Enter a role name.");
@@ -321,6 +345,10 @@ export const api = {
     document: NonNullable<ClientDocuments[DocumentId]>,
     actor: string,
   ) {
+    if (serverAccessEnabled) {
+      await accessRequest("/api/clients", "PATCH", { id, key, document });
+      return this.read();
+    }
     const client = findClient(id);
     if (!validDriveUrl(document.driveUrl ?? ""))
       throw new Error("Invalid Google Drive URL.");
@@ -333,11 +361,19 @@ export const api = {
     );
     return snapshot();
   },
-  async read() {
+  async read(): Promise<Workspace> {
+    if (serverAccessEnabled) {
+      const [directory, records] = await Promise.all([
+        accessRequest<AccessDirectory | null>("/api/access"),
+        accessRequest<{ clients: Client[] } | null>("/api/clients"),
+      ]);
+      return serverWorkspace(directory, records?.clients);
+    }
     restore();
     return snapshot();
   },
   async refreshFromSession() {
+    if (serverAccessEnabled) return this.read();
     restore(true);
     return snapshot();
   },
@@ -346,6 +382,11 @@ export const api = {
     actorId: string,
   ) {
     const opener = onboardingOpener();
+    if (serverAccessEnabled) {
+      await accessRequest("/api/clients", "POST", input);
+      opener?.dispatchEvent(new Event(onboardingSavedEvent));
+      return this.read();
+    }
     if (opener) restore(true);
     requirePermission("Onboarding:Create");
     if (
@@ -433,6 +474,11 @@ export const api = {
     status: ClientStatus,
     actorId: string,
   ) {
+    if (serverAccessEnabled) {
+      await accessRequest("/api/clients", "PATCH", { id: clientId, status });
+      return this.read();
+    }
+
     const client = findClient(clientId);
     if (client.status === status) return snapshot();
     client.marketplaceStatuses = Object.fromEntries(

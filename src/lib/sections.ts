@@ -1,3 +1,4 @@
+import { serverAccessEnabled } from "./serverAccess";
 import {
   House,
   TrendingUp,
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 export const sections = [
   { id: "home", label: "Home", icon: House, href: "/home" },
-  { id: "sales", label: "Sales", icon: TrendingUp, href: "" },
+  { id: "sales", label: "Sales", icon: TrendingUp, href: serverAccessEnabled ? "/sales/leads" : "" },
   {
     id: "service",
     label: "Service",
@@ -33,7 +34,7 @@ export const sections = [
 export type Section = (typeof sections)[number]["id"];
 export const sectionPermissions = {
   home: ["Dashboard:View"],
-  sales: ["Sales:View", "Leads:View"],
+  sales: serverAccessEnabled ? ["Leads:View"] : ["Sales:View", "Leads:View"],
   service: ["Onboarding:View"],
   billing: ["Billing:View", "Account Activation:View"],
   projects: ["Projects:View"],
@@ -60,6 +61,7 @@ export function navigation(id: Section) {
     icon: LayoutDashboard,
   };
   if (id === "home") return [dashboard];
+  if (id === "sales" && serverAccessEnabled) return [{ label: "Leads", href: "/sales/leads", icon: TrendingUp }];
   if (id === "users") return [{ label: "Employee Management", href: "/users", icon: Users }];
   if (id !== "service" && id !== "billing") return [];
   return [

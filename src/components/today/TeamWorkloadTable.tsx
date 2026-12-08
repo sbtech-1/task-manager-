@@ -3,7 +3,7 @@ import { Avatar } from "@/components/common/Avatar";
 import { EmptyState } from "@/components/common/EmptyState";
 export function TeamWorkloadTable({ rows }: { rows: WorkloadRow[] }) {
   return (
-    <section className="dashboard-section">
+    <section className="min-w-0 rounded-[1.25rem] border border-line bg-paper px-5 py-5 sm:px-6">
       <h2>Team workload</h2>
       {rows.length ? (
         <div

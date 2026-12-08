@@ -6,12 +6,14 @@ export function Tabs<T extends string>({
   onChange,
   children,
   label,
+  appearance = "line",
 }: {
   items: { id: T; label: string; count?: number }[];
   value: T;
   onChange: (value: T) => void;
   children: ReactNode;
   label: string;
+  appearance?: "line" | "segmented";
 }) {
   const id = useId();
   return (
@@ -19,7 +21,7 @@ export function Tabs<T extends string>({
       <div
         role="tablist"
         aria-label={label}
-        className="mb-5 flex gap-1 overflow-auto border-b border-line"
+        className={appearance === "segmented" ? "flex gap-1 overflow-auto border-b border-line bg-canvas/60 p-2.5" : "mb-5 flex gap-1 overflow-auto border-b border-line"}
       >
         {items.map((item, index) => (
           <button
@@ -30,7 +32,9 @@ export function Tabs<T extends string>({
             aria-controls={id + "panel"}
             aria-selected={value === item.id}
             tabIndex={value === item.id ? 0 : -1}
-            className={`flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold ${value === item.id ? "border-sidebar text-ink" : "border-transparent text-muted hover:text-ink"}`}
+            className={appearance === "segmented"
+              ? `flex min-h-10 shrink-0 items-center gap-2 rounded-lg border px-3 text-sm font-semibold ${value === item.id ? "border-line bg-paper text-ink shadow-sm" : "border-transparent text-muted hover:bg-paper hover:text-ink"}`
+              : `flex shrink-0 items-center gap-2 border-b-2 px-3 py-2 text-sm font-semibold ${value === item.id ? "border-sidebar text-ink" : "border-transparent text-muted hover:text-ink"}`}
             onClick={() => onChange(item.id)}
             onKeyDown={(event) => {
               const direction =

@@ -28,9 +28,13 @@ const descriptions = [
 export function ClientForm({
   onClose,
   onSaved,
+  initialValues,
+  draftKey = "sb-client-intake-draft",
 }: {
   onClose: () => void;
   onSaved: () => void;
+  initialValues?: Partial<ClientFormValues>;
+  draftKey?: string;
 }) {
   const { data, user, run, pending, error } = useWorkspace();
   const [draft] = useState<{
@@ -39,7 +43,7 @@ export function ClientForm({
   } | null>(() => {
     try {
       return JSON.parse(
-        onboardingDraftStorage().getItem("sb-client-intake-draft") ?? "null",
+        onboardingDraftStorage().getItem(draftKey) ?? "null",
       );
     } catch {
       return null;
@@ -99,6 +103,7 @@ export function ClientForm({
       documentDetails: {},
       otherDocuments: [],
       paymentReceipt: null,
+      ...initialValues,
       ...draft?.values,
     },
   });
@@ -182,7 +187,7 @@ export function ClientForm({
         ),
       () => {
         try {
-          onboardingDraftStorage().removeItem("sb-client-intake-draft");
+          onboardingDraftStorage().removeItem(draftKey);
         } catch {}
         onSaved();
       },
@@ -288,7 +293,7 @@ export function ClientForm({
           onClick={() => {
             try {
               onboardingDraftStorage().setItem(
-                "sb-client-intake-draft",
+                draftKey,
                 JSON.stringify({
                   step,
                   values: { ...values, confirmed: false },

@@ -9,21 +9,24 @@ import {
   validDriveUrl,
 } from "@/lib/documentStatus";
 import { useWorkspace } from "@/lib/workspace";
+import { serverAccessEnabled } from "@/lib/serverAccess";
 import { api } from "@/lib/api";
 import type { Client } from "@/types";
 import { DocumentViewLink } from "./DocumentViewLink";
 import { Button } from "@/components/ui/Button";
 function DocumentRow({ client, id }: { client: Client; id: DocumentId }) {
-  const { run, user, pending } = useWorkspace();
+  const { run, user, pending, can } = useWorkspace();
   const [url, setUrl] = useState(client.documents?.[id]?.driveUrl ?? "");
   const [status, setStatus] = useState(documentState(client, id));
   const [error, setError] = useState("");
+  const editable = !serverAccessEnabled || can("Onboarding:Edit");
   const label = documentLabel(id, client.intake?.businessType);
   return (
     <form
       className="grid items-end gap-2 border-t border-line py-3 sm:grid-cols-[1fr_1fr_auto]"
       onSubmit={(event) => {
         event.preventDefault();
+        if (!editable) return;
         if (!validDriveUrl(url.trim())) {
           setError("Enter a Google Drive or Docs HTTPS link.");
           return;
@@ -42,6 +45,7 @@ function DocumentRow({ client, id }: { client: Client; id: DocumentId }) {
       <label>
         {label}
         <select
+          disabled={!editable || pending}
           value={status}
           onChange={(event) => {
             const value = documentStatuses.find(
@@ -59,12 +63,13 @@ function DocumentRow({ client, id }: { client: Client; id: DocumentId }) {
         Google Drive link
         <input
           type="url"
+          disabled={!editable || pending}
           value={url}
           onChange={(event) => setUrl(event.target.value)}
           aria-label={label + " Google Drive link"}
         />
       </label>
-      <Button type="submit" disabled={pending}>
+      <Button type="submit" disabled={pending || !editable}>
         Save
       </Button>
       <DocumentViewLink url={client.documents?.[id]?.driveUrl} name={label} />

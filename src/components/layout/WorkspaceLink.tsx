@@ -55,9 +55,14 @@ export function WorkspaceLink({
     <div className="flex min-w-0 items-center gap-0.5">
       {link}
       <button
-        onClick={() => open(true)}
-        title="Open in new workspace tab"
-        aria-label={"Open " + label + " in new workspace tab"}
+        type="button"
+        onClick={() => {
+          const destination = new URL(href, window.location.href);
+          destination.searchParams.set("view", "focused");
+          window.open(destination.href, "_blank", "popup,noopener,noreferrer,width=1280,height=860");
+        }}
+        title="Open in new browser window"
+        aria-label={`Open ${label ?? tabFor(href).label} in new browser window`}
         className="shrink-0 rounded p-1 text-muted hover:bg-soft hover:text-ink"
       >
         <ExternalLink size={20} />

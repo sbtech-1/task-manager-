@@ -1,5 +1,5 @@
+import { CircleCheck, ListChecks } from "lucide-react";
 import type { AttentionEntry } from "@/lib/today";
-import { EmptyState } from "@/components/common/EmptyState";
 import { AttentionRow } from "./AttentionRow";
 export function AttentionList({
   entries,
@@ -13,8 +13,11 @@ export function AttentionList({
   onComplete: (entry: AttentionEntry) => void;
 }) {
   return (
-    <section className="dashboard-section">
-      <h2>Needs your attention</h2>
+    <section className="min-w-0 rounded-[1.25rem] border border-line bg-paper px-5 py-5 sm:px-6">
+      <div className="flex items-center gap-3">
+        <span className="grid size-9 place-items-center rounded-lg bg-[#f6ebe4] text-[#8f4a2e]"><ListChecks size={18} aria-hidden="true" /></span>
+        <h2 className="text-base font-semibold">Needs your attention</h2>
+      </div>
       {entries.length ? (
         <ul
           className="mt-3 max-h-[34rem] divide-y divide-line overflow-auto border-y border-line bg-paper"
@@ -37,10 +40,10 @@ export function AttentionList({
           ))}
         </ul>
       ) : (
-        <EmptyState
-          title="Nothing needs attention right now"
-          description="Upcoming work will appear below as dates approach."
-        />
+        <div className="mt-4 flex items-center gap-3 rounded-xl bg-canvas px-4 py-5">
+          <CircleCheck className="shrink-0 text-success" size={22} aria-hidden="true" />
+          <p className="text-sm font-medium text-ink">Nothing needs attention right now.</p>
+        </div>
       )}
     </section>
   );

@@ -12,7 +12,7 @@ export function Today() {
   const { attention, upcoming, workload } = getToday(data, user, role);
   return (
     <>
-      <TodayHeader name={user.name} count={attention.length} role={role} />
+      <TodayHeader count={attention.length} />
       <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-6 xl:grid-cols-[minmax(0,1.5fr)_minmax(18rem,1fr)]">
         <AttentionList
           entries={attention}
