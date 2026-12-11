@@ -27,9 +27,9 @@ export const sections = [
     icon: Wallet,
     href: "/billing/clients",
   },
-  { id: "projects", label: "Projects", icon: FolderKanban, href: "" },
+  { id: "projects", label: "Projects", icon: FolderKanban, href: serverAccessEnabled ? "/projects" : "" },
   { id: "users", label: "Employees", icon: Users, href: "/users" },
-  { id: "reports", label: "Reports", icon: ChartNoAxesCombined, href: "" },
+  { id: "reports", label: "Reports", icon: ChartNoAxesCombined, href: "/reports" },
 ] as const;
 export type Section = (typeof sections)[number]["id"];
 export const sectionPermissions = {
@@ -43,6 +43,10 @@ export const sectionPermissions = {
 } as const satisfies Record<Section, readonly import("./access").Permission[]>;
 export function defaultPageForRole(role?: import("./access").AccessRole) {
   const can = (permission: import("./access").Permission) => role?.permissions.includes(permission) ?? false;
+  if (serverAccessEnabled && role?.id !== "Admin" && can("Leads:View") && can("Leads:Assign")) return "/sales/leads";
+  if (serverAccessEnabled && role?.id !== "Admin" && can("Onboarding:View") &&
+    (role?.id === "Manager" || can("Onboarding:Edit"))) return "/service/dashboard";
+  if (serverAccessEnabled && role?.id === "User" && can("Tasks:View")) return "/my-tasks";
   const section = sections.find(item => item.href && sectionPermissions[item.id].some(can));
   if (section) return section.href;
   if (can("Projects:View")) return "/projects";
@@ -62,7 +66,9 @@ export function navigation(id: Section) {
   };
   if (id === "home") return [dashboard];
   if (id === "sales" && serverAccessEnabled) return [{ label: "Leads", href: "/sales/leads", icon: TrendingUp }];
+  if (id === "projects" && serverAccessEnabled) return [{ label: "Projects", href: "/projects", icon: FolderKanban }];
   if (id === "users") return [{ label: "Employee Management", href: "/users", icon: Users }];
+  if (id === "reports") return [{ label: "Reports", href: "/reports", icon: ChartNoAxesCombined }];
   if (id !== "service" && id !== "billing") return [];
   return [
     {
@@ -82,6 +88,10 @@ export function sectionFor(path: string): Section {
     : (sections.find((section) => section.id === segment)?.id ?? "home");
 }
 export function tabFor(href: string, clientName?: string) {
+  const path = href.split(/[?#]/, 1)[0];
+  if (path === "/inbox" || path === "/my-tasks") {
+    return { href: path, label: path === "/inbox" ? "Inbox" : "My Tasks", section: "home" as const };
+  }
   const section = sectionFor(href);
   const label =
     navigation(section).find((item) => item.href === href)?.label ??

@@ -11,6 +11,7 @@ import { api } from "@/lib/api";
 import { saveAuthHelpDetail } from "@/lib/authHelpContext";
 import { defaultPageForRole } from "@/lib/sections";
 import { PasswordInput } from "./PasswordInput";
+import { authenticatorPrompt, passwordChangePrompt } from "@/lib/account-prompts";
 
 const employeeFormat = /^EMP[0-9]{3,}$/;
 const rememberedEmployeeKey = "sb-remembered-employee";
@@ -20,6 +21,65 @@ const schema = z.object({
   remember: z.boolean(),
 });
 type Fields = z.infer<typeof schema>;
+
+function PasswordRecovery() {
+  const [token, setToken] = useState("");
+  const [message, setMessage] = useState("");
+  const [sending, setSending] = useState(false);
+  const [complete, setComplete] = useState(false);
+
+  useEffect(() => {
+    const value = window.location.hash.slice(1);
+    if (/^[a-f0-9]{64}$/.test(value)) {
+      setToken(value);
+      window.history.replaceState(window.history.state, "", window.location.pathname);
+    }
+  }, []);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    setSending(true);
+    setMessage("");
+    try {
+      const response = await fetch("/api/auth/password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(token ? { token, password: form.get("password") } : { employeeId: form.get("employeeId") }),
+      });
+      const result = await response.json();
+      setMessage(response.ok
+        ? token ? "Password saved. You can now sign in." : "If the account is eligible, a reset link will be sent to its work email."
+        : result.error);
+      if (response.ok && token) {
+        setToken("");
+        setComplete(true);
+      }
+    } catch {
+      setMessage("Password service is unavailable. Try again later.");
+    } finally {
+      setSending(false);
+    }
+  }
+
+  return (
+    <>
+      {!complete && <form className="auth-form" onSubmit={submit}>
+        <div className="auth-field">
+          <label htmlFor="recovery-value">{token ? "New password" : "Employee ID"}</label>
+          <div className="auth-input-wrap">
+            {token
+              ? <input key="password" id="recovery-value" name="password" type="password" autoComplete="new-password" minLength={12} maxLength={256} required />
+              : <input key="employee" id="recovery-value" name="employeeId" autoComplete="username" placeholder="EMP001" required />}
+          </div>
+        </div>
+        <button type="submit" className="auth-submit" disabled={sending}>{token ? "Save password" : "Send reset link"}</button>
+      </form>}
+      {message && <p className="auth-intro" role="status">{message}</p>}
+      <Link href="/login" className="auth-text-button">Back to sign in</Link>
+    </>
+  );
+}
 
 export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean; timedOut?: boolean }) {
   const router = useRouter();
@@ -33,6 +93,10 @@ export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean
   const [typingEmployeeId, setTypingEmployeeId] = useState(false);
   const [hasRememberedId, setHasRememberedId] = useState(false);
   const [credentialError, setCredentialError] = useState("");
+  const [changeRequired, setChangeRequired] = useState(false);
+  const [newPassword, setNewPassword] = useState("");
+  const [codeRequired, setCodeRequired] = useState(false);
+  const [code, setCode] = useState("");
   const [success, setSuccess] = useState("");
   const smileyRef = useRef<HTMLSpanElement>(null);
   const employee = register("employeeId");
@@ -82,9 +146,16 @@ export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean
     setCredentialError("");
     let signedIn: Awaited<ReturnType<typeof api.signInEmployee>>;
     try {
-      signedIn = await api.signInEmployee(values.employeeId, values.password);
+      if (changeRequired && newPassword.length < 12) {
+        setCredentialError("Use at least 12 characters for your new password.");
+        return;
+      }
+      signedIn = await api.signInEmployee(values.employeeId, values.password, changeRequired ? newPassword : undefined, codeRequired ? code : undefined);
     } catch (cause) {
-      setCredentialError(cause instanceof Error ? cause.message : "Could not sign in.");
+      const message = cause instanceof Error ? cause.message : "Could not sign in.";
+      if (message === passwordChangePrompt) setChangeRequired(true);
+      if (message === authenticatorPrompt) setCodeRequired(true);
+      setCredentialError(message);
       return;
     }
     try {
@@ -119,8 +190,11 @@ export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean
           <span className="auth-login-eye" />
         </span>}
       </div>
-      <p id={reset ? "auth-help" : undefined} className="auth-intro">{reset ? "Password resets are handled by your administrator. Contact them with your employee ID." : [greeting, "Sign in to continue."].filter(Boolean).join(" ")}</p>
-      {reset ? <Link href="/login" className="auth-text-button">Back to sign in</Link> :
+      {!reset && <p className="auth-intro">{[greeting, "Sign in to continue."].filter(Boolean).join(" ")}</p>}
+      {reset ? process.env.NEXT_PUBLIC_ACCOUNT_EMAIL_ENABLED === "true" ? <PasswordRecovery /> : <>
+        <p className="auth-intro">Contact your administrator for a temporary password.</p>
+        <Link href="/login" className="auth-text-button">Back to sign in</Link>
+      </> :
         <>
         {timedOut && <p className="auth-session" role="status">You were signed out due to inactivity.</p>}
         <form className="auth-form" noValidate onSubmit={handleSubmit(signIn, () => setCredentialError(""))}>
@@ -137,6 +211,10 @@ export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean
                   void employee.onChange(event);
                   saveAuthHelpDetail("employeeId", event.target.value);
                   setCredentialError("");
+                  setChangeRequired(false);
+                  setNewPassword("");
+                  setCodeRequired(false);
+                  setCode("");
                 }} onBlur={event => {
                   setTypingEmployeeId(false);
                   void employee.onBlur(event);
@@ -151,6 +229,20 @@ export function LoginCard({ reset = false, timedOut = false }: { reset?: boolean
             error={passwordError}
             onEdit={() => setCredentialError("")}
           />
+          {changeRequired && <div className="auth-field">
+            <label htmlFor="replacement-password">New password</label>
+            <div className="auth-input-wrap">
+              <input id="replacement-password" type="password" autoComplete="new-password" minLength={12} maxLength={256}
+                value={newPassword} onChange={event => setNewPassword(event.target.value)} required />
+            </div>
+          </div>}
+          {codeRequired && <div className="auth-field">
+            <label htmlFor="authenticator-code">Authenticator code</label>
+            <div className="auth-input-wrap">
+              <input id="authenticator-code" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}"
+                maxLength={6} value={code} onChange={event => setCode(event.target.value.replace(/\D/g, ""))} required />
+            </div>
+          </div>}
           <div className="auth-options auth-form-enter">
             <label title="Remembers your employee ID on this browser"><input type="checkbox" {...register("remember")} /> Remember this device</label>
             <Link href="/forgot-password">Forgot password?</Link>

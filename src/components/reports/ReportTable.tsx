@@ -1,14 +1,6 @@
 import { EmptyState } from "@/components/common/EmptyState";
-export type ReportRow = {
-  id: string;
-  name: string;
-  total: number;
-  todo: number;
-  progress: number;
-  review: number;
-  complete: number;
-  overdue: number;
-};
+import type { TaskReportRow as ReportRow } from "@/lib/reports";
+export type { TaskReportRow as ReportRow } from "@/lib/reports";
 export const reportColumns = [
   "Total",
   "To do",

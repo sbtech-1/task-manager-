@@ -12,10 +12,11 @@ import { serverAccessEnabled } from "./serverAccess";
 import { api, type Workspace } from "./api";
 import type { Role, Task, User } from "@/types";
 import { LoadingSkeleton } from "@/components/common/LoadingSkeleton";
-import { assignedRole, sessionEmployeeKey, type AccessRole, type Permission } from "./access";
+import { assignedRole, canAccessBilling, canViewWorkspaceReports, isBillingPermission, sessionEmployeeKey, type AccessRole, type Permission } from "./access";
 import { onboardingOpener } from "./onboardingWindow";
 import Link from "next/link";
 const key = ["workspace"];
+const workspaceRefreshInterval = 120_000;
 const Context = createContext<{
   data: Workspace;
   user: User;
@@ -59,11 +60,18 @@ function WorkspaceQuery({ children }: { children: ReactNode }) {
     queryKey: key,
     queryFn: api.read,
     staleTime: serverAccessEnabled ? 0 : Infinity,
-    refetchInterval: serverAccessEnabled ? 30_000 : false,
+    refetchInterval: query => serverAccessEnabled && query.state.data?.userId ? workspaceRefreshInterval : false,
+    refetchIntervalInBackground: false,
   });
   const client = useQueryClient();
   useEffect(() => {
-    const refresh = () => { void api.refreshFromSession().then(data => client.setQueryData(key, data)); };
+    const refresh = () => {
+      if (serverAccessEnabled) {
+        void client.invalidateQueries({ queryKey: key });
+      } else {
+        void api.refreshFromSession().then(data => client.setQueryData(key, data));
+      }
+    };
     window.addEventListener(onboardingSavedEvent, refresh);
     return () => window.removeEventListener(onboardingSavedEvent, refresh);
   }, [client]);
@@ -91,7 +99,11 @@ function WorkspaceQuery({ children }: { children: ReactNode }) {
     </main>
   );
   const accessRole = assignedRole(user, query.data.accessRoles);
-  const can = (permission: Permission) => accessRole?.permissions.includes(permission) ?? false;
+  const can = (permission: Permission) => {
+    if (serverAccessEnabled && permission === "Reports:View") return canViewWorkspaceReports(accessRole);
+    if (serverAccessEnabled && isBillingPermission(permission) && !canAccessBilling(accessRole?.id)) return false;
+    return accessRole?.permissions.includes(permission) ?? false;
+  };
   const fullWorkspace = accessRole?.id === "Admin";
   const tasks = fullWorkspace ? query.data.tasks : query.data.tasks.filter(task =>
     task.assigneeIds.includes(user.id) || task.sharedWith.includes(user.id) || task.creatorId === user.id,

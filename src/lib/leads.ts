@@ -12,6 +12,11 @@ export type Lead = {
   ownerName: string | null;
   followUp: string;
   revision: number;
+  serviceOwnerName?: string | null;
+  clientId?: string | null;
+  billingHandoff?: string | null;
+  activated?: number;
+  projectCreated?: number;
 };
 export type LeadActivity = {
   revision: number;

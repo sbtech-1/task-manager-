@@ -25,6 +25,17 @@ export const useTabsStore = create<State>()(
       history: [],
       open(tab, duplicate = false) {
         const { tabs, activeId, activate } = get();
+        if (tab.href === "/inbox" || tab.href === "/my-tasks") {
+          const matching = tabs.filter(item => item.href.split(/[?#]/, 1)[0] === tab.href);
+          if (matching.length) {
+            const keep = matching.find(item => item.id === activeId) ?? matching[0];
+            const removed = new Set(matching.filter(item => item.id !== keep.id).map(item => item.id));
+            set({ tabs: tabs.filter(item => !removed.has(item.id)).map(item => item.id === keep.id ? { ...item, ...tab } : item),
+              history: get().history.filter(id => !removed.has(id)) });
+            activate(keep.id);
+            return;
+          }
+        }
         const existing =
           tabs.find((item) => item.id === activeId && item.href === tab.href) ??
           tabs.find((item) => item.href === tab.href);

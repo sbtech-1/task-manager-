@@ -285,9 +285,9 @@ export const api = {
     if (serverAccessEnabled) await accessRequest("/api/auth/session", "DELETE");
     window.sessionStorage.removeItem(sessionEmployeeKey);
   },
-  async signInEmployee(id: string, password: string) {
+  async signInEmployee(id: string, password: string, newPassword?: string, code?: string) {
     if (serverAccessEnabled) {
-      const session = await accessRequest<{ employeeId: string; role: AccessRole }>("/api/auth/session", "POST", { employeeId: id, password });
+      const session = await accessRequest<{ employeeId: string; role: AccessRole }>("/api/auth/session", "POST", { employeeId: id, password, newPassword, code });
       return { id: session.employeeId, role: session.role };
     }
     restore();
@@ -301,7 +301,11 @@ export const api = {
     window.sessionStorage.setItem(sessionEmployeeKey, employee.id);
     return { id: employeeId(employee), role: assignedRole(employee, db.accessRoles) };
   },
-  async saveEmployee(id: string | undefined, input: Pick<User, "name" | "email" | "mobile" | "departments" | "joiningDate" | "status" | "accessRoleId">, password: string) {
+  async changeEmployeeRole(id: string, accessRoleId: string) {
+    await accessRequest("/api/access", "POST", { kind: "employee-role", id, accessRoleId });
+    return this.read();
+  },
+  async saveEmployee(id: string | undefined, input: Pick<User, "name" | "firstName" | "lastName" | "email" | "mobile" | "departments" | "joiningDate" | "status" | "accessRoleId">, password: string) {
     if (serverAccessEnabled) {
       await accessRequest("/api/access", "POST", { ...input, kind: "employee", id, password });
       return this.read();
@@ -378,7 +382,7 @@ export const api = {
     return snapshot();
   },
   async createClient(
-    input: Omit<Client, "id" | "status" | "tasks" | "checklist" | "createdAt">,
+    input: Omit<Client, "id" | "status" | "tasks" | "checklist" | "createdAt"> & { salesLeadId?: string },
     actorId: string,
   ) {
     const opener = onboardingOpener();

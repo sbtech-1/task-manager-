@@ -26,7 +26,8 @@ export function WorkspaceLink({
 }) {
   const router = useRouter();
   function open(duplicate: boolean) {
-    useTabsStore.getState().open(tabFor(href, label), duplicate);
+    const tab = tabFor(href, label);
+    useTabsStore.getState().open(tab, duplicate && !["/inbox", "/my-tasks"].includes(tab.href));
     router.push(href);
     onNavigate?.();
   }

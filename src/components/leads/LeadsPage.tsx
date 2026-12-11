@@ -11,7 +11,7 @@ import { accessRequest, serverAccessEnabled } from "@/lib/serverAccess";
 import { useWorkspace } from "@/lib/workspace";
 
 type Directory = { leads: Lead[]; owners: { id: string; name: string }[] };
-type Detail = { lead: Lead; activity: LeadActivity[] };
+type Detail = { lead: Lead; activity: LeadActivity[]; serviceOwners: { id: string; name: string }[] };
 const listKey = ["sales-leads"];
 
 export function LeadsPage() {
@@ -28,7 +28,8 @@ export function LeadsPage() {
   const directory = query.data;
   const searchText = search.trim().toLowerCase();
   const visible = directory?.leads.filter(lead =>
-    (!status || lead.status === status) &&
+    (!status || (status === "open" ? lead.status !== "Won" && lead.status !== "Lost" :
+      status === "service" ? lead.status === "Won" && !lead.clientId && !lead.serviceOwnerName : lead.status === status)) &&
     [lead.name, lead.company, lead.email, lead.phone, lead.ownerName].some(value => value?.toLowerCase().includes(searchText)),
   ) ?? [];
 
@@ -44,6 +45,15 @@ export function LeadsPage() {
         {can("Leads:Create") && directory && <Button className="primary gap-2" onClick={() => setSelected(null)}><Plus size={16} aria-hidden="true" /> Add lead</Button>}
       </header>
       {announcement && <p role="status" className="surface px-4 py-3 text-sm">{announcement}</p>}
+      {directory && <section aria-label="Sales dashboard" className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+        {[
+          ["All leads", "", directory.leads.length],
+          ["Open", "open", directory.leads.filter(lead => lead.status !== "Won" && lead.status !== "Lost").length],
+          ["Won", "Won", directory.leads.filter(lead => lead.status === "Won").length],
+          ["Ready for Service", "service", directory.leads.filter(lead => lead.status === "Won" && !lead.clientId && !lead.serviceOwnerName).length],
+        ].map(([label, value, count]) => <button key={label} type="button" aria-pressed={status === value}
+          className="surface grid gap-1 p-4 text-left" onClick={() => setStatus(String(value))}><span>{label}</span><strong className="text-2xl">{count}</strong></button>)}
+      </section>}
       <div className="surface overflow-hidden">
         <div className="flex flex-wrap items-center gap-3 border-b border-line p-4">
           <div className="relative min-w-48 flex-1">
@@ -52,6 +62,8 @@ export function LeadsPage() {
           </div>
           <select aria-label="Filter by status" value={status} onChange={event => setStatus(event.target.value)}>
             <option value="">All statuses</option>
+            <option value="open">Open</option>
+            <option value="service">Ready for Service</option>
             {leadStatuses.map(item => <option key={item}>{item}</option>)}
           </select>
         </div>
@@ -91,11 +103,12 @@ function LeadDialog({ id, owners, close, onSaved }: {
   close: () => void;
   onSaved: () => void;
 }) {
-  const { can, user } = useWorkspace();
+  const { can, user, accessRole } = useWorkspace();
   const client = useQueryClient();
   const [pending, setPending] = useState(false);
   const [onboarding, setOnboarding] = useState(false);
   const [error, setError] = useState("");
+  const [serviceOwner, setServiceOwner] = useState("");
   const query = useQuery({
     queryKey: [...listKey, user.id, id],
     queryFn: () => accessRequest<Detail | null>("/api/leads?id=" + id),
@@ -135,6 +148,7 @@ function LeadDialog({ id, owners, close, onSaved }: {
       {onboarding && lead ? (
         <ClientForm
           draftKey={"sb-client-intake-lead-" + lead.id}
+          salesLeadId={lead.id}
           initialValues={{ name: lead.company || lead.name, contactName: lead.name, mobile: lead.phone, email: lead.email }}
           onClose={() => setOnboarding(false)}
           onSaved={close}
@@ -171,8 +185,29 @@ function LeadDialog({ id, owners, close, onSaved }: {
             </section>
           ) : null}
           {error && <p className="text-sm text-overdue" role="alert">{error}</p>}
+          {lead?.status === "Won" && <section className="space-y-2 border-t border-line pt-4">
+            <p className="font-semibold">Handoff progress</p>
+            <p className="text-sm text-muted">{lead.projectCreated ? "Project created" : lead.activated ? "Service activated" :
+              lead.billingHandoff ? "Sent to Billing & Activation" : lead.clientId ? "Client onboarding started" :
+                lead.serviceOwnerName ? `Assigned to Service · ${lead.serviceOwnerName}` : "Waiting for Service assignment"}</p>
+            {!lead.clientId && editable && !!detail?.serviceOwners.length && <div className="flex flex-wrap items-end gap-2">
+              <label>Service Manager<select value={serviceOwner} onChange={event => setServiceOwner(event.target.value)}>
+                <option value="">Select Service Manager</option>
+                {detail.serviceOwners.map(owner => <option key={owner.id} value={owner.id}>{owner.name}</option>)}
+              </select></label>
+              <Button disabled={!serviceOwner || pending} onClick={async () => {
+                setPending(true); setError("");
+                try {
+                  await accessRequest("/api/leads", "POST", { action: "handoff", id: lead.id, revision: lead.revision, serviceOwnerId: serviceOwner });
+                  await client.invalidateQueries({ queryKey: [...listKey, user.id] });
+                  setServiceOwner("");
+                } catch (cause) { setError(cause instanceof Error ? cause.message : "Handoff failed."); }
+                finally { setPending(false); }
+              }}>Send to Service</Button>
+            </div>}
+          </section>}
           <div className="flex flex-wrap justify-end gap-2">
-            {lead?.status === "Won" && can("Onboarding:Create") && <Button disabled={pending} onClick={() => setOnboarding(true)}>Start onboarding</Button>}
+            {lead?.status === "Won" && !lead.clientId && accessRole?.id === "Admin" && can("Onboarding:Create") && <Button disabled={pending} onClick={() => setOnboarding(true)}>Start onboarding</Button>}
             <Button onClick={close}>{editable ? "Cancel" : "Close"}</Button>
             {editable && <Button type="submit" className="primary" disabled={pending}>{pending ? "Saving…" : "Save lead"}</Button>}
           </div>

@@ -13,12 +13,13 @@ import { NotificationBell } from "./NotificationBell";
 import { WorkspaceSearch } from "./WorkspaceSearch";
 import { CommandPalette } from "./CommandPalette";
 import { WorkspaceProvider, useWorkspace } from "@/lib/workspace";
+import { serverAccessEnabled } from "@/lib/serverAccess";
 function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const focused = useSearchParams().get("view") === "focused";
   const section = sectionFor(path);
   const [open, setOpen] = useState(false);
-  const { can, error } = useWorkspace();
+  const { can, error, accessRole } = useWorkspace();
   const visibleSections = sections.filter(item => sectionPermissions[item.id].some(can)).map(item => item.id);
   const taskRoute = path.startsWith("/tasks/") || path === "/my-tasks" || path.endsWith("/my-tasks");
   const allowed = taskRoute ? can("Tasks:View") : visibleSections.includes(section);
@@ -73,6 +74,7 @@ function Shell({ children }: { children: ReactNode }) {
           current={section}
           visibleSections={visibleSections}
           onNavigate={close}
+          employeeTaskLinks={serverAccessEnabled && accessRole?.id === "User" && can("Tasks:View")}
         />
         {allowed && <SectionSidebar section={section} path={path} onClose={close} />}
       </div>

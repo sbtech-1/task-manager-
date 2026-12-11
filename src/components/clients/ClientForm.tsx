@@ -29,14 +29,17 @@ export function ClientForm({
   onClose,
   onSaved,
   initialValues,
+  salesLeadId,
   draftKey = "sb-client-intake-draft",
 }: {
   onClose: () => void;
   onSaved: () => void;
   initialValues?: Partial<ClientFormValues>;
+  salesLeadId?: string;
   draftKey?: string;
 }) {
-  const { data, user, run, pending, error } = useWorkspace();
+  const { data, user, can, run, pending, error } = useWorkspace();
+  const receiptAllowed = can("Billing:Create");
   const [draft] = useState<{
     step: number;
     values: Partial<ClientFormValues>;
@@ -124,6 +127,7 @@ export function ClientForm({
         api.createClient(
           {
             name: values.name,
+            salesLeadId,
             documents: values.documentDetails,
             accountManagerId: managerId,
             marketplaces: [
@@ -159,7 +163,7 @@ export function ClientForm({
                 )
                 .map((doc) => doc.id),
               otherDocuments: values.otherDocuments,
-              paymentReceipt: values.paymentReceipt ?? undefined,
+              paymentReceipt: receiptAllowed ? values.paymentReceipt ?? undefined : undefined,
               notes: values.notes,
               confirmedAt: new Date().toISOString(),
             },
@@ -244,19 +248,19 @@ export function ClientForm({
             )}
           />
           <OtherDocumentFields control={control} register={register} errors={errors.otherDocuments} />
-          <Controller
+          {receiptAllowed && <Controller
             control={control}
             name="paymentReceipt"
             render={({ field }) => (
               <PaymentReceiptField value={field.value} onChange={field.onChange} reading={readingReceipt} setReading={setReadingReceipt} />
             )}
-          />
+          />}
         </>
       )}
       {last && (
         <>
           <ClientReview
-            values={{ ...values, onboardingDate }}
+            values={{ ...values, onboardingDate, paymentReceipt: receiptAllowed ? values.paymentReceipt : null }}
             manager={
               managers.find((user) => user.id === managerId)?.name
             }

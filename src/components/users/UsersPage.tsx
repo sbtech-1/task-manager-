@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ArrowUpRight, Search, ShieldCheck, UserCheck, UserMinus, UserPlus, UsersRound } from "lucide-react";
-import { actions, assignedRole, employeeId, modules, type AccessRole, type Permission } from "@/lib/access";
+import { actions, assignedRole, employeeId, isBillingPermission, modules, type AccessRole, type Permission } from "@/lib/access";
 import { serverAccessEnabled } from "@/lib/serverAccess";
 import { api } from "@/lib/api";
 import { useWorkspace } from "@/lib/workspace";
@@ -34,7 +34,8 @@ function RoleForm({ role, close }: { role: AccessRole | null; close: () => void 
             <th scope="row" className="p-3 text-left font-medium">{module}</th>
             {actions.map(action => {
               const permission: Permission = `${module}:${action}`;
-              return <td className="p-2 text-center" key={action}><input type="checkbox" aria-label={`${action} ${module}`} checked={permissions.includes(permission)} disabled={!editable || (serverAccessEnabled && !can(permission))} onChange={event => {
+              const required = permission === "Onboarding:View" || permission === "Onboarding:Create";
+              return <td className="p-2 text-center" key={action}><input type="checkbox" aria-label={`${action} ${module}`} checked={permissions.includes(permission) || (serverAccessEnabled && required)} disabled={!editable || (serverAccessEnabled && (!can(permission) || required || isBillingPermission(permission)))} onChange={event => {
                 const checked = event.target.checked;
                 setPermissions(current => checked ? [...current, permission] : current.filter(item => item !== permission));
               }} /></td>;

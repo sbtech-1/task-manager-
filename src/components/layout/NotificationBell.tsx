@@ -5,6 +5,7 @@ import { useWorkspace } from "@/lib/workspace";
 import { sectionFor } from "@/lib/sections";
 import { sectionNotifications } from "@/lib/sectionData";
 import { WorkspaceLink } from "./WorkspaceLink";
+import { serverAccessEnabled } from "@/lib/serverAccess";
 export function NotificationBell() {
   const { data, user } = useWorkspace();
   const section =
@@ -14,7 +15,7 @@ export function NotificationBell() {
   ).length;
   return (
     <WorkspaceLink
-      href={"/" + section + "/inbox"}
+      href={serverAccessEnabled ? "/inbox" : "/" + section + "/inbox"}
       className="icon-button relative shrink-0 rounded-xl border border-line bg-paper"
     >
       <span className="sr-only">Inbox, {total} unread notifications</span>

@@ -12,7 +12,16 @@ import { EmptyState } from "@/components/common/EmptyState";
 import { PaymentsRenewals } from "./PaymentsRenewals";
 import { needsAttention } from "@/components/clients/ClientSignals";
 import { daysRemaining } from "@/lib/renewals";
+import { PaymentAlerts } from "@/components/inbox/PaymentAlerts";
+import { ServiceOverview } from "./ServiceOverview";
+import { serverAccessEnabled } from "@/lib/serverAccess";
 export function SectionDashboard({ section }: { section: OperatingSection }) {
+  const { accessRole, can } = useWorkspace();
+  if (serverAccessEnabled && section === "service" && accessRole?.id !== "Admin" && accessRole?.id !== "User" &&
+    can("Onboarding:Edit") && can("Projects:View")) return <ServiceOverview />;
+  return <ExistingSectionDashboard section={section} />;
+}
+function ExistingSectionDashboard({ section }: { section: OperatingSection }) {
   const { data } = useWorkspace();
   const service = section === "service";
   const tasks = data.tasks.filter((task) => inSection(task, section));
@@ -163,6 +172,7 @@ export function SectionDashboard({ section }: { section: OperatingSection }) {
             ) && <EmptyState title="Nothing needs attention" />}
         </section>
       </div>
+      {!service && <PaymentAlerts />}
       {!service && <PaymentsRenewals />}
     </>
   );

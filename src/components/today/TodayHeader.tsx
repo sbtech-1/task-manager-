@@ -5,7 +5,7 @@ import { WorkspaceLink } from "@/components/layout/WorkspaceLink";
 import { serverAccessEnabled } from "@/lib/serverAccess";
 import { useWorkspace } from "@/lib/workspace";
 
-export function TodayHeader({ count }: { count: number }) {
+export function TodayHeader({ count, loading = false }: { count: number; loading?: boolean }) {
   const { user, accessRole, can } = useWorkspace();
   const shortcuts = [
     { label: "My tasks", href: "/my-tasks", icon: ListChecks, visible: can("Tasks:View") },
@@ -28,10 +28,10 @@ export function TodayHeader({ count }: { count: number }) {
           {accessRole?.name && <span>{accessRole.name}</span>}
         </div>
         <h1 className="mt-5 max-w-lg text-balance text-3xl font-semibold tracking-tight !text-white sm:text-[2.65rem] sm:leading-tight">
-          Welcome, {user.name.trim().split(/\s+/)[0]}
+          Welcome, {user.name.trim()}
         </h1>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-slate-200">
-          {count === 0 ? "You’re caught up for today." : count === 1 ? "One item needs your attention today." : `${count} items need your attention today.`}
+          {loading ? "Review your tasks and deadlines." : count === 0 ? "You’re caught up for today." : count === 1 ? "One item needs your attention today." : `${count} items need your attention today.`}
         </p>
         {shortcuts.length > 0 && <nav aria-label="Workspace shortcuts" className="mt-6 flex flex-wrap gap-2">
           {shortcuts.map(({ href, icon: Icon, label }) => <WorkspaceLink key={href} href={href} label={label}

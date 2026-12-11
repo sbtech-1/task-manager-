@@ -8,6 +8,10 @@ export interface User {
   email: string;
   role: Role;
   managerId?: string;
+  firstName?: string;
+  lastName?: string;
+  designation?: string;
+  reportingManager?: string;
   departments: Department[];
   status: "Active" | "Invited" | "Inactive";
   accountLocked?: boolean;
@@ -26,6 +30,8 @@ export type BundleService =
 export type ClientStatus =
   (typeof import("@/lib/onboarding").clientStatuses)[number];
 export interface Client {
+  salesLeadId?: string;
+  billingHandoff?: string;
   documents?: import("@/lib/documentStatus").ClientDocuments;
   marketplaceStatuses?: Partial<Record<Marketplace, MarketplaceStatus>>;
   intake?: import("@/lib/clientIntake").ClientIntake;

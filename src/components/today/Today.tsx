@@ -7,8 +7,11 @@ import { TodayHeader } from "./TodayHeader";
 import { AttentionList } from "./AttentionList";
 import { UpcomingList } from "./UpcomingList";
 import { TeamWorkloadTable } from "./TeamWorkloadTable";
+import { EmployeeToday } from "./EmployeeToday";
+import { serverAccessEnabled } from "@/lib/serverAccess";
 export function Today() {
-  const { data, user, role, run, pending } = useWorkspace();
+  const { data, user, role, accessRole, run, pending } = useWorkspace();
+  if (serverAccessEnabled && accessRole?.id === "User") return <EmployeeToday />;
   const { attention, upcoming, workload } = getToday(data, user, role);
   return (
     <>

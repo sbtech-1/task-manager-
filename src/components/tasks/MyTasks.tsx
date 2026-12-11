@@ -1,4 +1,6 @@
 "use client";
+import { DeliveryWorkspace } from "@/components/projects/DeliveryWorkspace";
+import { serverAccessEnabled } from "@/lib/serverAccess";
 import { useState } from "react";
 import { isToday } from "date-fns";
 import { CalendarCheck, ClipboardList } from "lucide-react";
@@ -18,6 +20,9 @@ const emptyCopy: Record<View, [string, string]> = {
   overdue: ["No overdue tasks", "You’re up to date with your assigned deadlines."],
 };
 export function MyTasks() {
+  return serverAccessEnabled ? <DeliveryWorkspace mine /> : <PreviewTasks />;
+}
+function PreviewTasks() {
   const [taskId, setTaskId] = useState<string>();
   const [view, setView] = useState<View>("day");
   const { data, user } = useWorkspace();

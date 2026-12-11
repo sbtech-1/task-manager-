@@ -9,7 +9,26 @@ import { PageHeader } from "@/components/layout/PageHeader";
 import { WorkspaceLink } from "@/components/layout/WorkspaceLink";
 import { Button } from "@/components/ui/Button";
 import { EmptyState } from "@/components/common/EmptyState";
+import { InboxPage } from "@/components/inbox/InboxPage";
+import { serverAccessEnabled } from "@/lib/serverAccess";
+import { useServiceHandoffs } from "./ServiceOverview";
 export function SectionInbox({ section }: { section: OperatingSection }) {
+  return serverAccessEnabled && section === "service" ? <ServiceInbox /> : <PreviewSectionInbox section={section} />;
+}
+function ServiceInbox() {
+  const handoffs = useServiceHandoffs();
+  return <>
+    {!!handoffs.data?.length && <section className="surface mb-4 p-4">
+      <h2>Assigned Sales handoffs</h2>
+      <ul className="divide-y divide-line">{handoffs.data.map(item => <li key={item.id} className="py-2">
+        <WorkspaceLink href="/service/onboarding" className="font-medium underline">{item.company || item.name}</WorkspaceLink>
+      </li>)}</ul>
+    </section>}
+    <InboxPage />
+  </>;
+}
+
+function PreviewSectionInbox({ section }: { section: OperatingSection }) {
   const { data, user, run, pending } = useWorkspace();
   const items = sectionNotifications(data, section, user.id);
   const unread = items.filter((item) => !item.read);

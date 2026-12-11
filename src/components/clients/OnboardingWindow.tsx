@@ -10,7 +10,8 @@ import { QuickClientForm } from "./QuickClientForm";
 
 function OnboardingAccess({ children }: { children: React.ReactNode }) {
   const { can } = useWorkspace();
-  return can("Onboarding:Create") ? children : <p role="status">Your role cannot start client onboarding.</p>;
+  return can("Onboarding:Create")
+    ? children : <p role="status">Your role cannot start client onboarding.</p>;
 }
 
 export function OnboardingWindow() {

@@ -164,6 +164,7 @@ export function ClientDirectory({
                         >
                           {client.name}
                         </WorkspaceLink>
+                        {billing && client.billingHandoff && <span className="chip ml-2">Ready for Billing</span>}
                       </td>
                       <td className="min-w-40">
                         <span
